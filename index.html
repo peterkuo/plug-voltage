@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f4f2ec">
+  <meta name="description" content="PlugVoltage — compare travel plug adapters, socket diagrams, voltage, frequency, and hair dryer compatibility across multiple countries offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PlugVoltage">
+  <meta property="og:description" content="Compare world plug types, voltages, frequencies, and hair dryer compatibility across multiple destinations — offline, ad-free.">
+  <title>PlugVoltage</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./data.js"></script>
+  <script defer src="./plugs.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div id="errorBanner" class="error-banner" role="alert" hidden>
+    <span data-text="errorTitle">Something went wrong</span>
+    <button id="errorReset" type="button" data-text="errorReset">Reset &amp; Reload</button>
+  </div>
+
+  <main class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <strong id="appTitle">PlugVoltage</strong>
+        <span class="brand-meta" dir="ltr"><small id="version">v001 · Beta</small> <span class="byline">by TaiOne</span></span>
+      </div>
+      <div class="header-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="control-panel" aria-label="Comparison controls">
+      <div class="control-row">
+        <div class="field from-field">
+          <label for="homeCountry" data-text="fromLabel">Traveling from</label>
+          <select id="homeCountry"></select>
+        </div>
+        <div class="field device-field">
+          <span class="field-label" data-text="deviceLabel">Checking device</span>
+          <div class="segmented" role="group" aria-label="Checking device">
+            <button id="devDual" type="button" class="seg-btn" data-device="dual" aria-pressed="true" data-text="devDual">Phone / Laptop</button>
+            <button id="devDryer" type="button" class="seg-btn" data-device="dryer" aria-pressed="false" data-text="devDryer">Hair Dryer</button>
+            <button id="devCustom" type="button" class="seg-btn" data-device="custom" aria-pressed="false" data-text="devCustom">Other Appliance</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ratingRow" class="rating-row" hidden>
+        <span class="field-label" data-text="ratingLabel">Label on your device</span>
+        <div class="rating-pills" role="group" aria-label="Device voltage rating">
+          <button id="rate110" type="button" class="pill-btn" data-rating="110" aria-pressed="false" dir="ltr" data-text="rating110">100–127 V</button>
+          <button id="rate230" type="button" class="pill-btn" data-rating="230" aria-pressed="false" dir="ltr" data-text="rating230">220–240 V</button>
+          <button id="rateDual" type="button" class="pill-btn" data-rating="dual" aria-pressed="false" dir="ltr" data-text="ratingDual">100–240 V dual</button>
+        </div>
+      </div>
+
+      <div class="dest-bar">
+        <div id="destChips" class="chip-list" aria-label="Selected destinations"></div>
+        <div class="dest-actions">
+          <button id="addDestBtn" type="button" class="btn-primary">
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span data-text="addDest">Add destination</span>
+          </button>
+          <button id="allTypesBtn" type="button" class="btn-secondary">
+            <span data-text="allTypes">15 Plug Types</span>
+          </button>
+          <button id="shareBtn" type="button" class="btn-secondary">
+            <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M13 6l-6 4 6 4M14 5a2 2 0 1 1 0 .01M6 10a2 2 0 1 1 0 .01M14 15a2 2 0 1 1 0 .01" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-text="share">Share list</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="compareGrid" class="compare-grid" aria-live="polite"></section>
+
+    <section id="packSummary" class="pack-summary" aria-label="Packing summary"></section>
+  </main>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-section">
+      <h3 data-text="helpIntroTitle">Compare multiple countries at once</h3>
+      <p id="helpIntroBody"></p>
+      <h3 data-text="helpVoltageTitle">Adapter vs. Voltage Converter</h3>
+      <p id="helpVoltageBody"></p>
+      <h3 data-text="helpSafetyTitle">Verify locally &amp; stay safe</h3>
+      <p id="helpSafetyBody"></p>
+    </div>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="plug-voltage.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=plug-voltage&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <dialog id="pickerDialog" class="wide-dialog" aria-labelledby="pickerHeading">
+    <form method="dialog" class="dialog-head">
+      <h2 id="pickerHeading" data-text="pickerTitle">Add destinations</h2>
+      <button id="closePicker" type="submit" aria-label="Close">×</button>
+    </form>
+    <div class="picker-search">
+      <input id="countrySearch" type="search" autocomplete="off" spellcheck="false" placeholder="Search country, code (JP), or plug (G)…">
+      <button id="clearSearchBtn" type="button" class="btn-secondary" hidden data-text="clearSearch">Clear search</button>
+    </div>
+    <div class="preset-block">
+      <span class="field-label" data-text="presetTitle">Quick trip presets</span>
+      <div id="presetRow" class="preset-row"></div>
+    </div>
+    <p id="pickerCount" class="picker-count"></p>
+    <ul id="countryList" class="country-list"></ul>
+  </dialog>
+
+  <dialog id="typesDialog" class="wide-dialog" aria-labelledby="typesHeading">
+    <form method="dialog" class="dialog-head">
+      <h2 id="typesHeading" data-text="typesTitle">All 15 World Plug Types (A–O)</h2>
+      <button id="closeTypes" type="submit" aria-label="Close">×</button>
+    </form>
+    <p class="types-sub" data-text="typesSubtitle"></p>
+    <div id="typesGrid" class="types-grid"></div>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+</body>
+</html>

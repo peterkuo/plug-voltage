@@ -1,0 +1,3532 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f4f2ec">
+  <meta name="description" content="PlugVoltage — compare travel plug adapters, socket diagrams, voltage, frequency, and hair dryer compatibility across multiple countries offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PlugVoltage">
+  <meta property="og:description" content="Compare world plug types, voltages, frequencies, and hair dryer compatibility across multiple destinations — offline, ad-free.">
+  <title>PlugVoltage</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f4f2ec;
+  --surface: #fffef9;
+  --surface-alt: #ece9e0;
+  --ink: #222925;
+  --ink-soft: #525d56;
+  --accent: #2c4c40;
+  --accent-ink: #ffffff;
+  --line: #d9d5c9;
+  --line-strong: #c4bfb0;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --tap-min: 44px;
+  --plate: #fbfaf6;
+  --well: #efece4;
+  --pin: #202622;
+  --earth: #455c50;
+  --brass: #9d7533;
+  --ok-bg: #e4efe8;
+  --ok-ink: #1b4d3a;
+  --ok-line: #b4d1c1;
+  --warn-bg: #f8edd5;
+  --warn-ink: #6e4500;
+  --warn-line: #e2c588;
+  --danger-bg: #f9e3e1;
+  --danger-ink: #82201b;
+  --danger-line: #e4b5b0;
+  --top-gap: 40px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(32px, 4.5svh, 52px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 20px; }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(24px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+.error-banner {
+  width: min(100%, 70rem);
+  margin: 0 auto 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  color: var(--danger-ink);
+  border: 1px solid var(--danger-line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.error-banner[hidden] { display: none; }
+
+.app-shell {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+  row-gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+#appTitle {
+  font-size: clamp(1.08rem, 2.5vw, 1.32rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.brand-meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  user-select: text;
+}
+.brand-meta small { font-size: inherit; font-variant-numeric: tabular-nums; }
+.byline { color: var(--ink-soft); opacity: 0.88; }
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 8px 12px;
+  cursor: pointer;
+}
+button:active { filter: brightness(0.93); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#language {
+  width: clamp(7.4rem, 31vw, 9.6rem);
+  min-width: max(7.4rem, 112px);
+  max-width: 10.5rem;
+  white-space: nowrap;
+  font-size: 0.92rem;
+  background: var(--surface);
+}
+#help {
+  width: 44px;
+  padding: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+  background: var(--surface-alt);
+  border-color: var(--line);
+}
+
+/* Control panel */
+.control-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  overflow-x: clip;
+}
+.control-panel > * { min-width: 0; }
+.control-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 12px;
+  align-items: end;
+}
+.field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.field label, .field-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  letter-spacing: 0.01em;
+}
+#homeCountry {
+  width: 100%;
+  min-width: 0;
+  font-weight: 600;
+  background: var(--bg);
+  border-color: var(--line-strong);
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.seg-btn {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.seg-btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.rating-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.rating-row[hidden] { display: none; }
+.rating-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pill-btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+}
+.pill-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.dest-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 16rem;
+}
+.dest-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 2px 4px 2px 9px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dest-chip .iso {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--surface-alt);
+}
+.chip-remove {
+  min-width: 34px;
+  min-height: 34px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.chip-remove:hover { background: var(--surface-alt); color: var(--ink); }
+
+.dest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--surface-alt);
+  color: var(--ink);
+  border-color: var(--line);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* Comparison cards */
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20.5rem), 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+.dest-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+.dest-card.tone-ok { border-top-color: var(--ok-ink); }
+.dest-card.tone-warn { border-top-color: #a66a00; }
+.dest-card.tone-danger { border-top-color: var(--danger-ink); }
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.country-code {
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--surface-alt);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.card-head h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.card-remove {
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 1.3rem;
+  line-height: 1;
+  margin: -8px -8px 0 0;
+}
+.card-remove:hover { background: var(--surface-alt); color: var(--ink); }
+
+.verdict-box {
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 3px;
+}
+.tone-ok .verdict-box { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-line); }
+.tone-warn .verdict-box { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-line); }
+.tone-danger .verdict-box { background: var(--danger-bg); color: var(--danger-ink); border-color: var(--danger-line); }
+
+.verdict-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.96rem;
+}
+.verdict-sub {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.38;
+  opacity: 0.95;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.metric {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  min-width: 0;
+}
+.metric-label {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  margin-bottom: 2px;
+  overflow-wrap: anywhere;
+}
+.metric-value {
+  display: block;
+  font-size: 1.02rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Plug diagrams */
+.plugs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.plug-figure {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  min-width: 82px;
+  flex: 1 1 82px;
+  max-width: 118px;
+}
+.plug-figure.is-match {
+  border-color: var(--ok-line);
+  background: #edf5f0;
+}
+.plug-figure.is-compat {
+  border-color: var(--warn-line);
+  background: #fcf6e8;
+}
+.plug-caption {
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.plug-sub {
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.socket-svg .plate-outer { fill: var(--plate); stroke: var(--line-strong); stroke-width: 2; }
+.socket-svg .plate-well { fill: var(--well); stroke: var(--line); stroke-width: 1.25; }
+.socket-svg .pin-recess { fill: #e6e2d7; stroke: var(--line-strong); stroke-width: 1.2; }
+.socket-svg .pin-hole { fill: var(--pin); }
+.socket-svg .pin-earth { fill: var(--earth); }
+.socket-svg .pin-earth-protrude { fill: var(--brass); stroke: #6e4e1c; stroke-width: 1.4; }
+.socket-svg .pin-earth-core { fill: #fff8e6; }
+.socket-svg .pin-clip { fill: var(--brass); }
+.socket-svg .pin-notch { stroke: var(--line-strong); stroke-width: 2.2; stroke-linecap: round; }
+
+.card-note {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg);
+  border-inline-start: 3px solid var(--line-strong);
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  line-height: 1.42;
+}
+.card-note.is-warning {
+  border-inline-start-color: var(--danger-ink);
+  color: var(--danger-ink);
+  background: #fcf2f1;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  padding: 28px 18px;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+/* Pack summary */
+.pack-summary {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.pack-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pack-head h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+.pack-lines {
+  display: grid;
+  gap: 6px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.pack-lines p { margin: 0; }
+.adapter-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  vertical-align: middle;
+  margin-inline-start: 4px;
+}
+.adapter-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.adapter-badge.neutral {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+  border: 1px solid var(--ok-line);
+}
+.pack-note {
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.pack-note.danger {
+  color: var(--danger-ink);
+  font-weight: 600;
+}
+
+/* Dialogs */
+dialog {
+  color: inherit;
+  width: min(94vw, 30rem);
+  max-height: 88dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.16);
+}
+dialog.wide-dialog { width: min(95vw, 44rem); }
+dialog::backdrop { background: rgba(28, 34, 30, 0.42); }
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.dialog-head h2 { margin: 0; font-size: 1.15rem; }
+.dialog-head button {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  padding: 0;
+  font-size: 1.35rem;
+  background: var(--surface-alt);
+}
+
+.help-section {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.help-section h3 { margin: 10px 0 2px; font-size: 0.96rem; }
+.help-section p { margin: 0; font-size: 0.9rem; color: var(--ink-soft); line-height: 1.5; }
+.help-section strong { color: var(--ink); }
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  background: var(--surface-alt);
+  text-decoration: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  background: var(--surface-alt);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+h3 { margin-bottom: 0.25rem; }
+p { margin-top: 0.25rem; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; }
+
+/* History */
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; color: var(--accent); }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.9rem; line-height: 1.45; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.82rem; color: var(--ink-soft); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--surface-alt); text-decoration: none; padding: 8px 12px; border-radius: 10px; min-width: 48px; min-height: 44px; text-align: center; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; }
+#allVersions { width: 100%; margin-top: 4px; }
+#versions [hidden] { display: none; }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+footer summary { color: var(--accent); cursor: pointer; }
+
+/* Picker dialog */
+.picker-search {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+#countrySearch {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+}
+.preset-block { display: grid; gap: 6px; margin-bottom: 10px; }
+.preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.preset-btn {
+  min-height: 44px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--bg);
+}
+.picker-count { margin: 0 0 8px; font-size: 0.82rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.country-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.country-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+.country-item-info { min-width: 0; display: grid; gap: 2px; }
+.country-item-name { font-weight: 600; font-size: 0.94rem; overflow-wrap: anywhere; }
+.country-item-meta { font-size: 0.78rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.country-toggle {
+  flex-shrink: 0;
+  min-width: 72px;
+  min-height: 44px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.country-toggle.is-added {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+  border-color: var(--ok-line);
+}
+
+/* 15 Types dialog */
+.types-sub { margin: 0 0 12px; font-size: 0.88rem; color: var(--ink-soft); }
+.types-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: 10px;
+}
+.type-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.type-card strong { font-size: 0.98rem; font-variant-numeric: tabular-nums; }
+.type-card .type-spec { font-size: 0.78rem; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.type-card p { margin: 0; font-size: 0.78rem; color: var(--ink-soft); line-height: 1.38; }
+
+/* Top-Layer Toast (R098) */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  display: none;
+  align-items: center;
+  gap: 10px;
+}
+#toast:popover-open, #toast.show {
+  display: inline-flex;
+}
+#toast button {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* Mobile RWD */
+@media (max-width: 720px) {
+  .app-header {
+    align-items: flex-start;
+    gap: 8px;
+    padding-bottom: 8px;
+  }
+  .brand {
+    flex-direction: column;
+    gap: 1px;
+  }
+  .control-panel { padding: 10px 12px; gap: 8px; }
+  .control-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .rating-row { gap: 6px; padding-top: 6px; }
+  .rating-pills {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .pill-btn {
+    padding: 6px 4px;
+    font-size: 0.78rem;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .dest-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding-top: 8px;
+  }
+  .chip-list {
+    flex: none;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .chip-list::-webkit-scrollbar { display: none; }
+  .dest-chip {
+    flex-shrink: 0;
+    padding: 2px 2px 2px 8px;
+    gap: 4px;
+    font-size: 0.82rem;
+  }
+  .chip-remove {
+    min-width: 30px;
+    min-height: 30px;
+    width: 30px;
+    height: 30px;
+  }
+  .dest-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.95fr) minmax(0, 0.95fr);
+    gap: 5px;
+    min-width: 0;
+  }
+  .dest-actions button {
+    padding: 8px 4px;
+    font-size: 0.8rem;
+    min-width: 0;
+    gap: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .dest-actions button svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+  .compare-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dest-card { padding: 14px; gap: 10px; }
+  .metrics-grid {
+    gap: 6px;
+  }
+  .metric { padding: 7px 8px; }
+  .metric-value { font-size: 0.96rem; }
+  .plug-figure { min-width: 74px; max-width: 104px; padding: 6px; }
+  .socket-svg { width: 56px; height: 56px; }
+}
+
+@media (max-width: 375px) {
+  .dest-actions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  #addDestBtn { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div id="errorBanner" class="error-banner" role="alert" hidden>
+    <span data-text="errorTitle">Something went wrong</span>
+    <button id="errorReset" type="button" data-text="errorReset">Reset &amp; Reload</button>
+  </div>
+
+  <main class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <strong id="appTitle">PlugVoltage</strong>
+        <span class="brand-meta" dir="ltr"><small id="version">v001 · Beta</small> <span class="byline">by TaiOne</span></span>
+      </div>
+      <div class="header-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="control-panel" aria-label="Comparison controls">
+      <div class="control-row">
+        <div class="field from-field">
+          <label for="homeCountry" data-text="fromLabel">Traveling from</label>
+          <select id="homeCountry"></select>
+        </div>
+        <div class="field device-field">
+          <span class="field-label" data-text="deviceLabel">Checking device</span>
+          <div class="segmented" role="group" aria-label="Checking device">
+            <button id="devDual" type="button" class="seg-btn" data-device="dual" aria-pressed="true" data-text="devDual">Phone / Laptop</button>
+            <button id="devDryer" type="button" class="seg-btn" data-device="dryer" aria-pressed="false" data-text="devDryer">Hair Dryer</button>
+            <button id="devCustom" type="button" class="seg-btn" data-device="custom" aria-pressed="false" data-text="devCustom">Other Appliance</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ratingRow" class="rating-row" hidden>
+        <span class="field-label" data-text="ratingLabel">Label on your device</span>
+        <div class="rating-pills" role="group" aria-label="Device voltage rating">
+          <button id="rate110" type="button" class="pill-btn" data-rating="110" aria-pressed="false" dir="ltr" data-text="rating110">100–127 V</button>
+          <button id="rate230" type="button" class="pill-btn" data-rating="230" aria-pressed="false" dir="ltr" data-text="rating230">220–240 V</button>
+          <button id="rateDual" type="button" class="pill-btn" data-rating="dual" aria-pressed="false" dir="ltr" data-text="ratingDual">100–240 V dual</button>
+        </div>
+      </div>
+
+      <div class="dest-bar">
+        <div id="destChips" class="chip-list" aria-label="Selected destinations"></div>
+        <div class="dest-actions">
+          <button id="addDestBtn" type="button" class="btn-primary">
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span data-text="addDest">Add destination</span>
+          </button>
+          <button id="allTypesBtn" type="button" class="btn-secondary">
+            <span data-text="allTypes">15 Plug Types</span>
+          </button>
+          <button id="shareBtn" type="button" class="btn-secondary">
+            <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M13 6l-6 4 6 4M14 5a2 2 0 1 1 0 .01M6 10a2 2 0 1 1 0 .01M14 15a2 2 0 1 1 0 .01" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-text="share">Share list</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="compareGrid" class="compare-grid" aria-live="polite"></section>
+
+    <section id="packSummary" class="pack-summary" aria-label="Packing summary"></section>
+  </main>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-section">
+      <h3 data-text="helpIntroTitle">Compare multiple countries at once</h3>
+      <p id="helpIntroBody"></p>
+      <h3 data-text="helpVoltageTitle">Adapter vs. Voltage Converter</h3>
+      <p id="helpVoltageBody"></p>
+      <h3 data-text="helpSafetyTitle">Verify locally &amp; stay safe</h3>
+      <p id="helpSafetyBody"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=plug-voltage&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <dialog id="pickerDialog" class="wide-dialog" aria-labelledby="pickerHeading">
+    <form method="dialog" class="dialog-head">
+      <h2 id="pickerHeading" data-text="pickerTitle">Add destinations</h2>
+      <button id="closePicker" type="submit" aria-label="Close">×</button>
+    </form>
+    <div class="picker-search">
+      <input id="countrySearch" type="search" autocomplete="off" spellcheck="false" placeholder="Search country, code (JP), or plug (G)…">
+      <button id="clearSearchBtn" type="button" class="btn-secondary" hidden data-text="clearSearch">Clear search</button>
+    </div>
+    <div class="preset-block">
+      <span class="field-label" data-text="presetTitle">Quick trip presets</span>
+      <div id="presetRow" class="preset-row"></div>
+    </div>
+    <p id="pickerCount" class="picker-count"></p>
+    <ul id="countryList" class="country-list"></ul>
+  </dialog>
+
+  <dialog id="typesDialog" class="wide-dialog" aria-labelledby="typesHeading">
+    <form method="dialog" class="dialog-head">
+      <h2 id="typesHeading" data-text="typesTitle">All 15 World Plug Types (A–O)</h2>
+      <button id="closeTypes" type="submit" aria-label="Close">×</button>
+    </form>
+    <p class="types-sub" data-text="typesSubtitle"></p>
+    <div id="typesGrid" class="types-grid"></div>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// IEC World Plugs reference data (zero runtime dependencies, offline-safe).
+const PLUG_SPECS = {
+  A: { code: 'A', pins: 2, grounded: false, amps: '15 A', volts: '100–127 V', standard: 'NEMA 1-15', fits: ['A', 'B'], note: 'plugNoteA' },
+  B: { code: 'B', pins: 3, grounded: true,  amps: '15 A', volts: '100–127 V', standard: 'NEMA 5-15', fits: ['B'], note: 'plugNoteB' },
+  C: { code: 'C', pins: 2, grounded: false, amps: '2.5 A', volts: '220–240 V', standard: 'CEE 7/16 Europlug', fits: ['C', 'E', 'F', 'H', 'J', 'K', 'L', 'N', 'O'], note: 'plugNoteC' },
+  D: { code: 'D', pins: 3, grounded: true,  amps: '5 A', volts: '220–240 V', standard: 'BS 546 (5 A)', fits: ['D'], note: 'plugNoteD' },
+  E: { code: 'E', pins: 3, grounded: true,  amps: '16 A', volts: '220–240 V', standard: 'CEE 7/5 (French)', fits: ['E', 'F'], hybridNote: 'E↔F', note: 'plugNoteE' },
+  F: { code: 'F', pins: 3, grounded: true,  amps: '16 A', volts: '220–240 V', standard: 'CEE 7/4 (Schuko)', fits: ['F', 'E'], hybridNote: 'E↔F', note: 'plugNoteF' },
+  G: { code: 'G', pins: 3, grounded: true,  amps: '13 A', volts: '220–240 V', standard: 'BS 1363 (UK)', fits: ['G'], note: 'plugNoteG' },
+  H: { code: 'H', pins: 3, grounded: true,  amps: '16 A', volts: '220–240 V', standard: 'SI 32 (Israel)', fits: ['H'], note: 'plugNoteH' },
+  I: { code: 'I', pins: 3, grounded: true,  amps: '10 A', volts: '220–240 V', standard: 'AS/NZS 3112', fits: ['I'], note: 'plugNoteI' },
+  J: { code: 'J', pins: 3, grounded: true,  amps: '10 A', volts: '220–240 V', standard: 'SEV 1011 (Swiss)', fits: ['J'], note: 'plugNoteJ' },
+  K: { code: 'K', pins: 3, grounded: true,  amps: '16 A', volts: '220–240 V', standard: 'DS 60884-2-D1', fits: ['K'], note: 'plugNoteK' },
+  L: { code: 'L', pins: 3, grounded: true,  amps: '10/16 A', volts: '220–240 V', standard: 'CEI 23-50 (Italy)', fits: ['L'], note: 'plugNoteL' },
+  M: { code: 'M', pins: 3, grounded: true,  amps: '15 A', volts: '220–240 V', standard: 'BS 546 (15 A)', fits: ['M'], note: 'plugNoteM' },
+  N: { code: 'N', pins: 3, grounded: true,  amps: '10/20 A', volts: '100–240 V', standard: 'IEC 60906-1', fits: ['N'], note: 'plugNoteN' },
+  O: { code: 'O', pins: 3, grounded: true,  amps: '16 A', volts: '220–240 V', standard: 'TIS 166-2549', fits: ['O'], note: 'plugNoteO' }
+};
+
+const TRIP_PRESETS = {
+  eastAsia: ['JP', 'KR', 'TW', 'HK', 'CN'],
+  europe:   ['GB', 'FR', 'DE', 'IT', 'CH'],
+  seAsia:   ['TH', 'VN', 'SG', 'MY', 'ID', 'PH'],
+  oceania:  ['AU', 'NZ', 'FJ'],
+  americas: ['US', 'CA', 'MX', 'BR', 'AR']
+};
+
+const HOME_BY_LOCALE = {
+  'zh-TW': 'TW', 'zh-CN': 'CN', ja: 'JP', ko: 'KR',
+  de: 'DE', fr: 'FR', es: 'ES', pt: 'BR', it: 'IT',
+  ru: 'RU', tr: 'TR', ar: 'SA', hi: 'IN', bn: 'BD',
+  id: 'ID', vi: 'VN', th: 'TH', en: 'US'
+};
+
+// [code, en, zhTW, plugs, vMin, vMax, vLabel, hz, region, noteKey?]
+// region: as=Asia, eu=Europe, na=N.America, sa=S.America, oc=Oceania, af=Africa, me=Middle East
+const RAW_COUNTRIES = [
+  ['TW', 'Taiwan', '台灣', 'AB', 110, 110, '110 V', '60', 'as'],
+  ['JP', 'Japan', '日本', 'AB', 100, 100, '100 V', '50/60', 'as', 'noteJP'],
+  ['KR', 'South Korea', '韓國', 'CF', 220, 220, '220 V', '60', 'as'],
+  ['CN', 'China', '中國', 'ACI', 220, 220, '220 V', '50', 'as', 'noteHighVTypeA'],
+  ['HK', 'Hong Kong', '香港', 'G', 220, 220, '220 V', '50', 'as'],
+  ['MO', 'Macao', '澳門', 'G', 220, 220, '220 V', '50', 'as'],
+  ['SG', 'Singapore', '新加坡', 'G', 230, 230, '230 V', '50', 'as'],
+  ['MY', 'Malaysia', '馬來西亞', 'G', 240, 240, '240 V', '50', 'as'],
+  ['TH', 'Thailand', '泰國', 'ABCO', 230, 230, '230 V', '50', 'as', 'noteHighVTypeA'],
+  ['VN', 'Vietnam', '越南', 'ACD', 220, 220, '220 V', '50', 'as', 'noteHighVTypeA'],
+  ['PH', 'Philippines', '菲律賓', 'ABC', 220, 220, '220 V', '60', 'as', 'noteHighVTypeA'],
+  ['ID', 'Indonesia', '印尼', 'CF', 230, 230, '230 V', '50', 'as'],
+  ['IN', 'India', '印度', 'CDM', 230, 230, '230 V', '50', 'as'],
+  ['LK', 'Sri Lanka', '斯里蘭卡', 'DGM', 230, 230, '230 V', '50', 'as'],
+  ['NP', 'Nepal', '尼泊爾', 'CDM', 230, 230, '230 V', '50', 'as'],
+  ['KH', 'Cambodia', '柬埔寨', 'ACG', 230, 230, '230 V', '50', 'as', 'noteHighVTypeA'],
+  ['LA', 'Laos', '寮國', 'ABCEF', 230, 230, '230 V', '50', 'as', 'noteHighVTypeA'],
+  ['MM', 'Myanmar', '緬甸', 'ACDFG', 230, 230, '230 V', '50', 'as'],
+  ['BD', 'Bangladesh', '孟加拉', 'ACDGK', 220, 220, '220 V', '50', 'as'],
+  ['PK', 'Pakistan', '巴基斯坦', 'CD', 230, 230, '230 V', '50', 'as'],
+  ['MV', 'Maldives', '馬爾地夫', 'DGL', 230, 230, '230 V', '50', 'as'],
+  ['BT', 'Bhutan', '不丹', 'DFG', 230, 230, '230 V', '50', 'as'],
+  ['MN', 'Mongolia', '蒙古', 'CE', 230, 230, '230 V', '50', 'as'],
+  ['BN', 'Brunei', '汶萊', 'G', 240, 240, '240 V', '50', 'as'],
+  ['UZ', 'Uzbekistan', '烏茲別克', 'CF', 220, 220, '220 V', '50', 'as'],
+  ['KZ', 'Kazakhstan', '哈薩克', 'CF', 220, 220, '220 V', '50', 'as'],
+  ['KG', 'Kyrgyzstan', '吉爾吉斯', 'CF', 220, 220, '220 V', '50', 'as'],
+  ['GE', 'Georgia', '喬治亞', 'CF', 220, 220, '220 V', '50', 'eu'],
+  ['AM', 'Armenia', '亞美尼亞', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['AZ', 'Azerbaijan', '亞塞拜然', 'CF', 220, 220, '220 V', '50', 'eu'],
+  ['TR', 'Türkiye', '土耳其', 'CF', 230, 230, '230 V', '50', 'eu'],
+
+  ['GB', 'United Kingdom', '英國', 'G', 230, 230, '230 V', '50', 'eu'],
+  ['IE', 'Ireland', '愛爾蘭', 'G', 230, 230, '230 V', '50', 'eu'],
+  ['FR', 'France', '法國', 'CE', 230, 230, '230 V', '50', 'eu'],
+  ['DE', 'Germany', '德國', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['IT', 'Italy', '義大利', 'CFL', 230, 230, '230 V', '50', 'eu'],
+  ['ES', 'Spain', '西班牙', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['PT', 'Portugal', '葡萄牙', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['NL', 'Netherlands', '荷蘭', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['BE', 'Belgium', '比利時', 'CE', 230, 230, '230 V', '50', 'eu'],
+  ['LU', 'Luxembourg', '盧森堡', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['CH', 'Switzerland', '瑞士', 'CJ', 230, 230, '230 V', '50', 'eu'],
+  ['LI', 'Liechtenstein', '列支敦斯登', 'CJ', 230, 230, '230 V', '50', 'eu'],
+  ['AT', 'Austria', '奧地利', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['DK', 'Denmark', '丹麥', 'CEFK', 230, 230, '230 V', '50', 'eu'],
+  ['SE', 'Sweden', '瑞典', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['NO', 'Norway', '挪威', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['FI', 'Finland', '芬蘭', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['IS', 'Iceland', '冰島', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['PL', 'Poland', '波蘭', 'CE', 230, 230, '230 V', '50', 'eu'],
+  ['CZ', 'Czechia', '捷克', 'CE', 230, 230, '230 V', '50', 'eu'],
+  ['SK', 'Slovakia', '斯洛伐克', 'CE', 230, 230, '230 V', '50', 'eu'],
+  ['HU', 'Hungary', '匈牙利', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['RO', 'Romania', '羅馬尼亞', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['BG', 'Bulgaria', '保加利亞', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['GR', 'Greece', '希臘', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['HR', 'Croatia', '克羅埃西亞', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['SI', 'Slovenia', '斯洛維尼亞', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['RS', 'Serbia', '塞爾維亞', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['BA', 'Bosnia & Herzegovina', '波士尼亞', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['ME', 'Montenegro', '蒙特內哥羅', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['MK', 'North Macedonia', '北馬其頓', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['AL', 'Albania', '阿爾巴尼亞', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['EE', 'Estonia', '愛沙尼亞', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['LV', 'Latvia', '拉脫維亞', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['LT', 'Lithuania', '立陶宛', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['UA', 'Ukraine', '烏克蘭', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['MD', 'Moldova', '摩爾多瓦', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['BY', 'Belarus', '白俄羅斯', 'CF', 220, 220, '220 V', '50', 'eu'],
+  ['RU', 'Russia', '俄羅斯', 'CF', 220, 220, '220 V', '50', 'eu'],
+  ['CY', 'Cyprus', '賽普勒斯', 'G', 230, 230, '230 V', '50', 'eu'],
+  ['MT', 'Malta', '馬爾他', 'G', 230, 230, '230 V', '50', 'eu'],
+  ['MC', 'Monaco', '摩納哥', 'CE', 230, 230, '230 V', '50', 'eu'],
+  ['AD', 'Andorra', '安道爾', 'CF', 230, 230, '230 V', '50', 'eu'],
+  ['SM', 'San Marino', '聖馬利諾', 'CFL', 230, 230, '230 V', '50', 'eu'],
+  ['VA', 'Vatican City', '梵蒂岡', 'CFL', 230, 230, '230 V', '50', 'eu'],
+  ['GI', 'Gibraltar', '直布羅陀', 'G', 230, 230, '230 V', '50', 'eu'],
+
+  ['US', 'United States', '美國', 'AB', 120, 120, '120 V', '60', 'na'],
+  ['CA', 'Canada', '加拿大', 'AB', 120, 120, '120 V', '60', 'na'],
+  ['MX', 'Mexico', '墨西哥', 'AB', 127, 127, '127 V', '60', 'na'],
+  ['CR', 'Costa Rica', '哥斯大黎加', 'AB', 120, 120, '120 V', '60', 'na'],
+  ['PA', 'Panama', '巴拿馬', 'AB', 110, 110, '110 V', '60', 'na'],
+  ['GT', 'Guatemala', '瓜地馬拉', 'AB', 120, 120, '120 V', '60', 'na'],
+  ['HN', 'Honduras', '宏都拉斯', 'AB', 120, 120, '120 V', '60', 'na'],
+  ['SV', 'El Salvador', '薩爾瓦多', 'AB', 120, 120, '120 V', '60', 'na'],
+  ['NI', 'Nicaragua', '尼加拉瓜', 'AB', 120, 120, '120 V', '60', 'na'],
+  ['BZ', 'Belize', '貝里斯', 'ABG', 110, 220, '110 / 220 V', '60', 'na', 'noteMixed'],
+  ['CU', 'Cuba', '古巴', 'ABC', 110, 220, '110 / 220 V', '60', 'na', 'noteMixed'],
+  ['DO', 'Dominican Republic', '多明尼加', 'AB', 110, 110, '110 V', '60', 'na'],
+  ['PR', 'Puerto Rico', '波多黎各', 'AB', 120, 120, '120 V', '60', 'na'],
+  ['JM', 'Jamaica', '牙買加', 'AB', 110, 110, '110 V', '50', 'na'],
+  ['BS', 'Bahamas', '巴哈馬', 'AB', 120, 120, '120 V', '60', 'na'],
+  ['BB', 'Barbados', '巴貝多', 'AB', 115, 115, '115 V', '50', 'na'],
+  ['TT', 'Trinidad & Tobago', '千里達及托巴哥', 'AB', 115, 115, '115 V', '60', 'na'],
+  ['BM', 'Bermuda', '百慕達', 'AB', 120, 120, '120 V', '60', 'na'],
+  ['GL', 'Greenland', '格陵蘭', 'CEFK', 230, 230, '230 V', '50', 'na'],
+
+  ['BR', 'Brazil', '巴西', 'CN', 127, 220, '127 / 220 V', '60', 'sa', 'noteBR'],
+  ['AR', 'Argentina', '阿根廷', 'CI', 220, 220, '220 V', '50', 'sa', 'noteAR'],
+  ['CL', 'Chile', '智利', 'CL', 220, 220, '220 V', '50', 'sa'],
+  ['CO', 'Colombia', '哥倫比亞', 'AB', 110, 110, '110 V', '60', 'sa'],
+  ['PE', 'Peru', '祕魯', 'AC', 220, 220, '220 V', '60', 'sa', 'noteHighVTypeA'],
+  ['EC', 'Ecuador', '厄瓜多', 'AB', 120, 120, '120 V', '60', 'sa'],
+  ['BO', 'Bolivia', '玻利維亞', 'AC', 230, 230, '230 V', '50', 'sa', 'noteHighVTypeA'],
+  ['UY', 'Uruguay', '烏拉圭', 'CFL', 220, 220, '220 V', '50', 'sa'],
+  ['PY', 'Paraguay', '巴拉圭', 'C', 220, 220, '220 V', '50', 'sa'],
+  ['VE', 'Venezuela', '委內瑞拉', 'AB', 120, 120, '120 V', '60', 'sa'],
+  ['GY', 'Guyana', '蓋亞那', 'ABDG', 240, 240, '240 V', '60', 'sa'],
+  ['SR', 'Suriname', '蘇利南', 'CF', 127, 230, '127 / 230 V', '60', 'sa', 'noteMixed'],
+
+  ['AU', 'Australia', '澳洲', 'I', 230, 230, '230 V', '50', 'oc'],
+  ['NZ', 'New Zealand', '紐西蘭', 'I', 230, 230, '230 V', '50', 'oc'],
+  ['FJ', 'Fiji', '斐濟', 'I', 240, 240, '240 V', '50', 'oc'],
+  ['PG', 'Papua New Guinea', '巴布亞紐幾內亞', 'I', 240, 240, '240 V', '50', 'oc'],
+  ['WS', 'Samoa', '薩摩亞', 'I', 230, 230, '230 V', '50', 'oc'],
+  ['TO', 'Tonga', '東加', 'I', 240, 240, '240 V', '50', 'oc'],
+  ['VU', 'Vanuatu', '萬那杜', 'I', 230, 230, '230 V', '50', 'oc'],
+  ['PW', 'Palau', '帛琉', 'AB', 120, 120, '120 V', '60', 'oc'],
+  ['GU', 'Guam', '關島', 'AB', 110, 110, '110 V', '60', 'oc'],
+  ['MP', 'Northern Mariana Islands', '北馬利安納群島', 'AB', 110, 110, '110 V', '60', 'oc'],
+  ['PF', 'French Polynesia', '法屬玻里尼西亞', 'CE', 220, 220, '220 V', '60', 'oc'],
+  ['NC', 'New Caledonia', '新喀里多尼亞', 'CF', 220, 220, '220 V', '50', 'oc'],
+
+  ['AE', 'United Arab Emirates', '阿聯酋（杜拜）', 'G', 230, 230, '230 V', '50', 'me'],
+  ['SA', 'Saudi Arabia', '沙烏地阿拉伯', 'G', 230, 230, '230 V', '60', 'me', 'noteSA'],
+  ['QA', 'Qatar', '卡達', 'G', 240, 240, '240 V', '50', 'me'],
+  ['OM', 'Oman', '阿曼', 'G', 240, 240, '240 V', '50', 'me'],
+  ['KW', 'Kuwait', '科威特', 'G', 240, 240, '240 V', '50', 'me'],
+  ['BH', 'Bahrain', '巴林', 'G', 230, 230, '230 V', '50', 'me'],
+  ['JO', 'Jordan', '約旦', 'CDFG', 230, 230, '230 V', '50', 'me'],
+  ['IL', 'Israel', '以色列', 'CH', 230, 230, '230 V', '50', 'me'],
+  ['LB', 'Lebanon', '黎巴嫩', 'ABCG', 230, 230, '230 V', '50', 'me'],
+  ['IQ', 'Iraq', '伊拉克', 'CDG', 230, 230, '230 V', '50', 'me'],
+  ['IR', 'Iran', '伊朗', 'CF', 230, 230, '230 V', '50', 'me'],
+
+  ['EG', 'Egypt', '埃及', 'CF', 220, 220, '220 V', '50', 'af'],
+  ['MA', 'Morocco', '摩洛哥', 'CE', 220, 220, '220 V', '50', 'af'],
+  ['TN', 'Tunisia', '突尼西亞', 'CE', 230, 230, '230 V', '50', 'af'],
+  ['DZ', 'Algeria', '阿爾及利亞', 'CF', 230, 230, '230 V', '50', 'af'],
+  ['ZA', 'South Africa', '南非', 'CMN', 230, 230, '230 V', '50', 'af'],
+  ['KE', 'Kenya', '肯亞', 'G', 240, 240, '240 V', '50', 'af'],
+  ['TZ', 'Tanzania', '坦尚尼亞', 'DG', 230, 230, '230 V', '50', 'af'],
+  ['UG', 'Uganda', '烏干達', 'G', 240, 240, '240 V', '50', 'af'],
+  ['RW', 'Rwanda', '盧安達', 'CJ', 230, 230, '230 V', '50', 'af'],
+  ['ET', 'Ethiopia', '衣索比亞', 'CF', 220, 220, '220 V', '50', 'af'],
+  ['MU', 'Mauritius', '模里西斯', 'CG', 230, 230, '230 V', '50', 'af'],
+  ['SC', 'Seychelles', '塞席爾', 'G', 240, 240, '240 V', '50', 'af'],
+  ['MG', 'Madagascar', '馬達加斯加', 'CE', 220, 220, '220 V', '50', 'af'],
+  ['NA', 'Namibia', '納米比亞', 'DM', 220, 220, '220 V', '50', 'af'],
+  ['BW', 'Botswana', '波札那', 'DG', 230, 230, '230 V', '50', 'af'],
+  ['ZW', 'Zimbabwe', '辛巴威', 'DG', 220, 220, '220 V', '50', 'af'],
+  ['NG', 'Nigeria', '奈及利亞', 'DG', 230, 230, '230 V', '50', 'af'],
+  ['GH', 'Ghana', '迦納', 'DG', 230, 230, '230 V', '50', 'af'],
+  ['SN', 'Senegal', '塞內加爾', 'CE', 230, 230, '230 V', '50', 'af'],
+  ['CI', "Côte d'Ivoire", '象牙海岸', 'CE', 220, 220, '220 V', '50', 'af'],
+  ['RE', 'Réunion', '留尼旺', 'CE', 230, 230, '230 V', '50', 'af'],
+  ['CV', 'Cabo Verde', '維德角', 'CF', 230, 230, '230 V', '50', 'af']
+];
+
+const COUNTRIES = RAW_COUNTRIES.map(([code, en, zhTW, plugsStr, vMin, vMax, vLabel, hz, region, note]) => ({
+  code,
+  en,
+  zhTW,
+  plugs: [...plugsStr],
+  vMin,
+  vMax,
+  vLabel,
+  hz,
+  region,
+  note: note || ''
+}));
+
+const COUNTRY_BY_CODE = Object.fromEntries(COUNTRIES.map(c => [c.code, c]));
+
+const displayNamesCache = new Map();
+function getCountryName(countryOrCode, lang) {
+  const c = typeof countryOrCode === 'string' ? COUNTRY_BY_CODE[countryOrCode] : countryOrCode;
+  if (!c) return String(countryOrCode || '');
+  if (lang === 'zh-TW') return c.zhTW;
+  if (lang === 'en') return c.en;
+  if (typeof Intl !== 'undefined' && typeof Intl.DisplayNames === 'function') {
+    try {
+      if (!displayNamesCache.has(lang)) {
+        displayNamesCache.set(lang, new Intl.DisplayNames([lang], { type: 'region' }));
+      }
+      const localized = displayNamesCache.get(lang).of(c.code);
+      if (localized && localized !== c.code) return localized;
+    } catch {}
+  }
+  return c.en;
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { PLUG_SPECS, TRIP_PRESETS, HOME_BY_LOCALE, COUNTRIES, COUNTRY_BY_CODE, getCountryName };
+}
+</script>
+<script>
+'use strict';
+
+// Precision architectural SVG socket diagrams for all 15 IEC world plug types (A-O).
+// Pure geometric data — zero external assets, zero user-input interpolation.
+const SOCKET_SHAPES = {
+  // Two parallel vertical flat slots (left slightly taller = polarized neutral)
+  A: [
+    ['rect', { x: 24.5, y: 27, width: 5.5, height: 26, rx: 1.5, class: 'pin-hole' }],
+    ['rect', { x: 50,   y: 29, width: 5.5, height: 22, rx: 1.5, class: 'pin-hole' }]
+  ],
+  // Parallel flat slots + round/U bottom ground hole
+  B: [
+    ['rect', { x: 24.5, y: 21, width: 5.5, height: 23, rx: 1.5, class: 'pin-hole' }],
+    ['rect', { x: 50,   y: 23, width: 5.5, height: 19, rx: 1.5, class: 'pin-hole' }],
+    ['path', { d: 'M34,54 v4 a6,6 0 0 0 12,0 v-4 a6,6 0 0 0 -12,0 z', class: 'pin-earth' }]
+  ],
+  // Two horizontal round 4mm holes (Europlug)
+  C: [
+    ['circle', { cx: 26, cy: 40, r: 5, class: 'pin-hole' }],
+    ['circle', { cx: 54, cy: 40, r: 5, class: 'pin-hole' }]
+  ],
+  // Three round holes in triangle (top larger earth)
+  D: [
+    ['circle', { cx: 40, cy: 23, r: 6.5, class: 'pin-earth' }],
+    ['circle', { cx: 25, cy: 52, r: 4.8, class: 'pin-hole' }],
+    ['circle', { cx: 55, cy: 52, r: 4.8, class: 'pin-hole' }]
+  ],
+  // French: two round holes + protruding brass earth pin
+  E: [
+    ['circle', { cx: 40, cy: 22, r: 5.8, class: 'pin-earth-protrude' }],
+    ['circle', { cx: 40, cy: 22, r: 2.2, class: 'pin-earth-core' }],
+    ['circle', { cx: 25, cy: 45, r: 5.2, class: 'pin-hole' }],
+    ['circle', { cx: 55, cy: 45, r: 5.2, class: 'pin-hole' }]
+  ],
+  // Schuko: two round holes + top/bottom grounding clips
+  F: [
+    ['rect', { x: 34, y: 12.5, width: 12, height: 6, rx: 1.2, class: 'pin-clip' }],
+    ['rect', { x: 34, y: 61.5, width: 12, height: 6, rx: 1.2, class: 'pin-clip' }],
+    ['circle', { cx: 25, cy: 40, r: 5.2, class: 'pin-hole' }],
+    ['circle', { cx: 55, cy: 40, r: 5.2, class: 'pin-hole' }],
+    ['line', { x1: 14, y1: 35, x2: 14, y2: 45, class: 'pin-notch' }],
+    ['line', { x1: 66, y1: 35, x2: 66, y2: 45, class: 'pin-notch' }]
+  ],
+  // UK BS 1363: three rectangular blade slots
+  G: [
+    ['rect', { x: 36, y: 16, width: 8, height: 15, rx: 1, class: 'pin-earth' }],
+    ['rect', { x: 16, y: 47, width: 16, height: 7.5, rx: 1, class: 'pin-hole' }],
+    ['rect', { x: 48, y: 47, width: 16, height: 7.5, rx: 1, class: 'pin-hole' }]
+  ],
+  // Israel SI 32: Y-shaped / angled combo slots
+  H: [
+    ['rect', { x: 20, y: 27, width: 12, height: 6, rx: 2.5, transform: 'rotate(24 26 30)', class: 'pin-hole' }],
+    ['rect', { x: 48, y: 27, width: 12, height: 6, rx: 2.5, transform: 'rotate(-24 54 30)', class: 'pin-hole' }],
+    ['rect', { x: 37, y: 48, width: 6, height: 13, rx: 2.5, class: 'pin-earth' }]
+  ],
+  // Australia / NZ / China: inverted V flat blades + bottom vertical earth
+  I: [
+    ['rect', { x: 21, y: 25, width: 14, height: 5, rx: 1, transform: 'rotate(-55 28 27.5)', class: 'pin-hole' }],
+    ['rect', { x: 45, y: 25, width: 14, height: 5, rx: 1, transform: 'rotate(55 52 27.5)', class: 'pin-hole' }],
+    ['rect', { x: 37.3, y: 48, width: 5.4, height: 15, rx: 1, class: 'pin-earth' }]
+  ],
+  // Switzerland: hexagonal recess + shallow triangle (bottom offset earth)
+  J: [
+    ['polygon', { points: '17,40 27,21 53,21 63,40 53,59 27,59', class: 'pin-recess' }],
+    ['circle', { cx: 26, cy: 36, r: 4.5, class: 'pin-hole' }],
+    ['circle', { cx: 54, cy: 36, r: 4.5, class: 'pin-hole' }],
+    ['circle', { cx: 40, cy: 50, r: 4.5, class: 'pin-earth' }]
+  ],
+  // Denmark: two round holes + smiling U-shaped earth hole below
+  K: [
+    ['circle', { cx: 26, cy: 32, r: 5, class: 'pin-hole' }],
+    ['circle', { cx: 54, cy: 32, r: 5, class: 'pin-hole' }],
+    ['path', { d: 'M33,49 h14 v3 a7,7 0 0 1 -14,0 z', class: 'pin-earth' }]
+  ],
+  // Italy: three round holes inline horizontally
+  L: [
+    ['circle', { cx: 20, cy: 40, r: 5, class: 'pin-hole' }],
+    ['circle', { cx: 40, cy: 40, r: 4.8, class: 'pin-earth' }],
+    ['circle', { cx: 60, cy: 40, r: 5, class: 'pin-hole' }]
+  ],
+  // South Africa BS 546 (15A): three large round holes in wide triangle
+  M: [
+    ['circle', { cx: 40, cy: 20, r: 8.2, class: 'pin-earth' }],
+    ['circle', { cx: 22, cy: 53, r: 6.4, class: 'pin-hole' }],
+    ['circle', { cx: 58, cy: 53, r: 6.4, class: 'pin-hole' }]
+  ],
+  // Brazil / IEC 60906-1: shallow triangle in compact hex recess
+  N: [
+    ['polygon', { points: '17,40 28,23 52,23 63,40 52,57 28,57', class: 'pin-recess' }],
+    ['circle', { cx: 27, cy: 41, r: 4.6, class: 'pin-hole' }],
+    ['circle', { cx: 53, cy: 41, r: 4.6, class: 'pin-hole' }],
+    ['circle', { cx: 40, cy: 32, r: 4.6, class: 'pin-earth' }]
+  ],
+  // Thailand TIS 166: two round holes + centered top earth hole
+  O: [
+    ['circle', { cx: 40, cy: 25, r: 4.8, class: 'pin-earth' }],
+    ['circle', { cx: 25, cy: 47, r: 5.2, class: 'pin-hole' }],
+    ['circle', { cx: 55, cy: 47, r: 5.2, class: 'pin-hole' }]
+  ]
+};
+
+function createSocketSVG(type, size = 64) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 80 80');
+  svg.setAttribute('width', String(size));
+  svg.setAttribute('height', String(size));
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', 'socket-svg');
+
+  const plate = document.createElementNS(ns, 'rect');
+  plate.setAttribute('x', '5');
+  plate.setAttribute('y', '5');
+  plate.setAttribute('width', '70');
+  plate.setAttribute('height', '70');
+  plate.setAttribute('rx', '16');
+  plate.setAttribute('class', 'plate-outer');
+  svg.appendChild(plate);
+
+  const isCircle = ['C', 'D', 'E', 'F', 'K', 'M', 'O'].includes(type);
+  const well = document.createElementNS(ns, isCircle ? 'circle' : 'rect');
+  if (isCircle) {
+    well.setAttribute('cx', '40');
+    well.setAttribute('cy', '40');
+    well.setAttribute('r', '28.5');
+  } else {
+    well.setAttribute('x', '11');
+    well.setAttribute('y', '11');
+    well.setAttribute('width', '58');
+    well.setAttribute('height', '58');
+    well.setAttribute('rx', '11');
+  }
+  well.setAttribute('class', 'plate-well');
+  svg.appendChild(well);
+
+  const shapes = SOCKET_SHAPES[type] || SOCKET_SHAPES.C;
+  for (const [tag, attrs] of shapes) {
+    const node = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    svg.appendChild(node);
+  }
+  return svg;
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { SOCKET_SHAPES };
+}
+</script>
+<script>
+'use strict';
+
+// Shared webapp-kit shell messages across all 18 locales + full PlugVoltage UI.
+const BASE_MESSAGES = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "moreApps": "More apps by TaiOne ↗"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "moreApps": "查看 TaiOne 的其他应用 ↗"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "moreApps": "TaiOne の他のアプリを見る ↗"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다。",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗"
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "moreApps": "Más apps de TaiOne ↗"
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "moreApps": "Mais apps de TaiOne ↗"
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "moreApps": "Autres apps de TaiOne ↗"
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "moreApps": "Weitere Apps von TaiOne ↗"
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "moreApps": "Altre app di TaiOne ↗"
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "moreApps": "Другие приложения TaiOne ↗"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "moreApps": "TaiOne’ın diğer uygulamaları ↗"
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "moreApps": "تطبيقات TaiOne الأخرى ↗"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "moreApps": "TaiOne के अन्य ऐप ↗"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "moreApps": "TaiOne-এর আরও অ্যাপ ↗"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "moreApps": "Aplikasi TaiOne lainnya ↗"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "moreApps": "Ứng dụng khác của TaiOne ↗"
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗"
+  }
+};
+
+// App-specific UI copy (full en + zh-TW native polish; complete coverage across all 18 locales).
+const APP_MESSAGES = {
+  "en": {
+    "appName": "PlugVoltage",
+    "fromLabel": "Traveling from",
+    "deviceLabel": "Checking device",
+    "devDual": "Phone / Laptop",
+    "devDryer": "Hair Dryer",
+    "devCustom": "Other Appliance",
+    "ratingLabel": "Label on your device",
+    "rating110": "100–127 V",
+    "rating230": "220–240 V",
+    "ratingDual": "100–240 V",
+    "addDest": "Add destination",
+    "allTypes": "15 Types",
+    "share": "Share list",
+    "destinations": "Destinations",
+    "maxReached": "Up to 8 destinations at once.",
+    "statusDirect": "Direct fit",
+    "statusAdapter": "Adapter needed",
+    "statusConverter": "Voltage danger",
+    "statusCheckVoltage": "Check outlet V",
+    "statusLowVoltage": "Underpowered",
+    "subDirectOk": "Plug fits directly and voltage is compatible.",
+    "subAdapterOk": "Bring a plug adapter; dual-voltage chargers work safely.",
+    "subAdapterDryerOk": "Bring a plug adapter; voltage matches this appliance.",
+    "subAdapterUngrounded": "2-pin plug physically fits ungrounded; grounding is unavailable.",
+    "subConverterDanger": "Voltage mismatch — single-voltage appliance may overheat or burn out!",
+    "subMixedWarning": "Mixed voltage country — check the exact outlet label before plugging in.",
+    "subLowVoltage": "Supply voltage is much lower; heating appliances run weak or fail.",
+    "subSlightlyLower": "Slightly lower voltage (~100 V vs 120 V): heaters run gentler, safe.",
+    "subSlightlyHigher": "Slightly higher voltage (~120 V vs 100 V): heat appliances run hotter.",
+    "voltage": "Voltage",
+    "frequency": "Frequency",
+    "plugTypes": "Sockets",
+    "grounded": "Grounded",
+    "ungrounded": "2-pin",
+    "remove": "Remove",
+    "removedToast": "Removed",
+    "undo": "Undo",
+    "packTitle": "What to pack",
+    "packEmpty": "Add at least one destination to build your adapter checklist.",
+    "packDirectAll": "Your home plug fits directly across all selected destinations.",
+    "packNeedLabel": "Adapters needed:",
+    "packNoNeedLabel": "No adapter needed:",
+    "packSafetyDryer": "High-wattage hair dryers (1200–2000 W) should NOT use cheap travel converters. Pack a dual-voltage (100–240 V) dryer or use the hotel dryer.",
+    "packFreqDiff": "Frequency differs (50 Hz vs 60 Hz): fine for chargers & most dryers; check AC motors or clocks.",
+    "packDualHint": "Verify your charger label reads “INPUT: 100–240 V ~ 50/60 Hz”.",
+    "copied": "Comparison copied to clipboard.",
+    "shareTitle": "PlugVoltage Trip Check",
+    "shareFailed": "Unable to copy automatically. Copy the page URL from the address bar.",
+    "pickerTitle": "Add destinations",
+    "searchPlaceholder": "Search country, code (JP), or plug (G)…",
+    "presetTitle": "Quick trip presets",
+    "presetEastAsia": "East Asia",
+    "presetEurope": "Europe",
+    "presetSeAsia": "SE Asia",
+    "presetOceania": "Oceania",
+    "presetAmericas": "Americas",
+    "added": "Added",
+    "add": "Add",
+    "noResults": "No matching destinations.",
+    "clearSearch": "Clear search",
+    "typesTitle": "All 15 World Plug Types (A–O)",
+    "typesSubtitle": "Socket faceplate diagrams shown from the wall side. Shapes follow IEC World Plugs references.",
+    "typeLabel": "Type",
+    "noteJP": "East Japan (Tokyo) uses 50 Hz; West Japan (Osaka/Kyoto) uses 60 Hz. Polarized blades may not fit older outlets.",
+    "noteHighVTypeA": "Flat Type A slots fit US/TW plugs physically, yet supply 220–230 V — never plug in a 110 V dryer!",
+    "noteMixed": "Voltage varies by hotel or region — check the wall label first.",
+    "noteBR": "Voltage differs by city (e.g., São Paulo/Rio ~127 V, Brasília/Recife ~220 V).",
+    "noteAR": "Type I live/neutral polarity is reversed compared to Australia and China.",
+    "noteSA": "Unified standard is 230 V Type G; older buildings may still have legacy 127 V outlets.",
+    "plugNoteA": "2 flat parallel pins (NEMA 1-15, ungrounded).",
+    "plugNoteB": "2 flat pins + round/U ground pin (NEMA 5-15).",
+    "plugNoteC": "2 round 4 mm pins (Europlug); fits E/F/H/J/K/L/N/O ungrounded.",
+    "plugNoteD": "3 round pins in triangle, 5 A (older BS 546).",
+    "plugNoteE": "2 round pins + wall earth pin (French CEE 7/5).",
+    "plugNoteF": "2 round pins + side earth clips (Schuko CEE 7/4).",
+    "plugNoteG": "3 rectangular blades, fused plug (UK BS 1363).",
+    "plugNoteH": "3 angled/round pins in Y shape (Israel SI 32).",
+    "plugNoteI": "3 flat blades in inverted V (AU / NZ / CN).",
+    "plugNoteJ": "3 round pins in diamond recess (Switzerland SEV 1011).",
+    "plugNoteK": "2 round pins + U-shaped earth pin (Denmark).",
+    "plugNoteL": "3 round pins in a straight line (Italy CEI 23-50).",
+    "plugNoteM": "3 large round pins, 15 A (South Africa).",
+    "plugNoteN": "3 round pins in hex recess (IEC 60906-1 / Brazil).",
+    "plugNoteO": "2 round pins + top round earth pin (Thailand TIS 166).",
+    "helpIntroTitle": "Compare multiple countries at once",
+    "helpIntroBody": "Pick your **Traveling from** country and add up to **8 destinations** to compare socket diagrams, voltage, and frequency side by side. Tap **Share list** to send the exact comparison link to travel companions.",
+    "helpVoltageTitle": "Adapter vs. Voltage Converter",
+    "helpVoltageBody": "A **plug adapter** only changes the pin shape—it does NOT convert voltage. Most phone, camera, and laptop chargers support **100–240 V** dual voltage. **Hair dryers, curling irons, and kettles** are often single-voltage and need matching voltage.",
+    "helpSafetyTitle": "Verify locally & stay safe",
+    "helpSafetyBody": "Outlet standards vary in older hotels and mixed-voltage countries. Always check the **printed voltage label** on both your device and the wall socket. Never force a plug or use cheap mini-adapters on high-wattage heaters.",
+    "errorTitle": "Something went wrong",
+    "errorReset": "Reset & Reload"
+  },
+  "zh-TW": {
+    "appName": "各國插頭電壓查",
+    "fromLabel": "我的出發地",
+    "deviceLabel": "檢查電器",
+    "devDual": "手機／筆電",
+    "devDryer": "吹風機",
+    "devCustom": "其他電器",
+    "ratingLabel": "電器標示電壓",
+    "rating110": "100–127 V",
+    "rating230": "220–240 V",
+    "ratingDual": "100–240 V 寬壓",
+    "addDest": "新增目的地",
+    "allTypes": "15 種圖鑑",
+    "share": "分享清單",
+    "destinations": "比較目的地",
+    "maxReached": "一次最多同時比較 8 個目的地。",
+    "statusDirect": "可直接插",
+    "statusAdapter": "需轉接頭",
+    "statusConverter": "電壓危險",
+    "statusCheckVoltage": "請確認插座電壓",
+    "statusLowVoltage": "電壓不足",
+    "subDirectOk": "插孔相符，電壓也可直接安心使用。",
+    "subAdapterOk": "需準備轉接頭；國際電壓充電器可直接使用。",
+    "subAdapterDryerOk": "需準備轉接頭；當地電壓符合此電器。",
+    "subAdapterUngrounded": "雙圓／雙扁插腳可物理插入，但無接地保護。",
+    "subConverterDanger": "電壓不符！單一電壓電器直接插入恐過熱燒毀！",
+    "subMixedWarning": "當地混合多種電壓，插電前務必確認插座標示。",
+    "subLowVoltage": "當地電壓偏低，發熱型電器功率會大幅下降或無法啟動。",
+    "subSlightlyLower": "電壓略低（例：100 V 接 120 V 電器），風力／熱度稍弱但安全。",
+    "subSlightlyHigher": "電壓略高（例：120 V 接 100 V 電器），發熱型電器溫度會偏高。",
+    "voltage": "電壓",
+    "frequency": "頻率",
+    "plugTypes": "插座規格",
+    "grounded": "含接地",
+    "ungrounded": "兩孔",
+    "remove": "移除",
+    "removedToast": "已移除",
+    "undo": "復原",
+    "packTitle": "出發前攜帶建議",
+    "packEmpty": "請至少新增一個目的地，系統會自動彙整轉接頭清單。",
+    "packDirectAll": "所有選定目的地皆與出發地插孔相符，無需轉接頭。",
+    "packNeedLabel": "必帶轉接頭：",
+    "packNoNeedLabel": "免轉接頭：",
+    "packSafetyDryer": "高功率吹風機／電棒（1200–2000 W）切勿搭配廉價小型變壓器，建議改帶國際電壓款（100–240 V）或使用飯店吹風機。",
+    "packFreqDiff": "頻率不同（50 Hz / 60 Hz）：充電器與多數吹風機不受影響，但含交流馬達或時鐘之電器請留意轉速差異。",
+    "packDualHint": "插電前請確認變壓器印有「INPUT: 100–240 V ~ 50/60 Hz」。",
+    "copied": "已複製比較摘要與連結。",
+    "shareTitle": "各國插頭電壓查 比較清單",
+    "shareFailed": "無法自動複製，請從網址列複製連結。",
+    "pickerTitle": "新增旅遊目的地",
+    "searchPlaceholder": "搜尋國家、代碼（JP）或插頭（G）…",
+    "presetTitle": "熱門多國行程一鍵帶入",
+    "presetEastAsia": "東北亞",
+    "presetEurope": "歐洲",
+    "presetSeAsia": "東南亞",
+    "presetOceania": "紐澳大洋洲",
+    "presetAmericas": "美洲",
+    "added": "已加入",
+    "add": "加入",
+    "noResults": "找不到符合的目的地。",
+    "clearSearch": "清除搜尋",
+    "typesTitle": "世界 15 種插頭規格圖鑑（A–O）",
+    "typesSubtitle": "以牆面插座正面視角繪製，依據 IEC 世界插頭標準參考整理。",
+    "typeLabel": "Type",
+    "noteJP": "東日本（東京）為 50 Hz，西日本（大阪／京都）為 60 Hz；寬窄極性插頭可能插不進舊型插座。",
+    "noteHighVTypeA": "雖有看似台美規格的 A 型兩孔插座，但實為 220–230 V 高壓，切勿直插 110 V 吹風機！",
+    "noteMixed": "不同飯店或地區電壓可能不同，插電前請務必查看插座標示。",
+    "noteBR": "各城市電壓不一（如聖保羅／里約多為 127 V，巴西利亞／雷西菲多為 220 V）。",
+    "noteAR": "I 型插座火線／中性線極性與澳洲、中國相反。",
+    "noteSA": "現行標準為 230 V G 型插座；部分老舊建築仍可能殘留 127 V 插座。",
+    "plugNoteA": "雙平行扁插腳（NEMA 1-15，無接地）。",
+    "plugNoteB": "雙扁插腳＋圓形／U 型接地孔（NEMA 5-15）。",
+    "plugNoteC": "雙圓 4 mm 插腳（歐規）；可無接地相容 E/F/H/J/K/L/N/O。",
+    "plugNoteD": "三角形三圓孔，5 A（舊式英聯邦 BS 546）。",
+    "plugNoteE": "雙圓孔＋牆面凸出接地針（法規 CEE 7/5）。",
+    "plugNoteF": "雙圓孔＋上下接地簧片（德規 Schuko CEE 7/4）。",
+    "plugNoteG": "三個長方扁插腳，附保險絲（英規 BS 1363）。",
+    "plugNoteH": "Y 字型三孔（以色列 SI 32）。",
+    "plugNoteI": "倒 V 型雙斜扁腳＋垂直接地（澳紐／中國）。",
+    "plugNoteJ": "六角凹槽菱形三圓孔（瑞士 SEV 1011）。",
+    "plugNoteK": "雙圓孔＋下方微笑型接地孔（丹麥）。",
+    "plugNoteL": "一字排列三圓孔（義大利 CEI 23-50）。",
+    "plugNoteM": "大型三角形三圓孔，15 A（南非）。",
+    "plugNoteN": "六角凹槽緊密三圓孔（IEC 60906-1／巴西）。",
+    "plugNoteO": "雙圓孔＋上方圓形接地孔（泰國 TIS 166）。",
+    "helpIntroTitle": "一次比較多個國家",
+    "helpIntroBody": "先選擇**我的出發地**，再加入最多 **8 個目的地**，即可並排查看插座圖解、電壓與頻率。點擊**分享清單**就能將這組比較連結傳給旅伴。",
+    "helpVoltageTitle": "轉接頭 vs 變壓器",
+    "helpVoltageBody": "**轉接頭**只負責改變插腳形狀，**不會**改變電壓。手機、相機與筆電充電器多為 **100–240 V** 國際電壓；**吹風機、離子夾與快煮壺**則常為單一電壓，必須核對電壓一致。",
+    "helpSafetyTitle": "現場核對與用電安全",
+    "helpSafetyBody": "老舊飯店或混合電壓地區插座規格可能有例外。插電前請再次查看**電器機身標示**與**牆面插座資訊**，切勿硬插或讓高功率發熱電器使用簡易變壓器。",
+    "errorTitle": "發生未預期錯誤",
+    "errorReset": "重設並重新載入"
+  },
+  "zh-CN": {
+    "appName": "各国插头电压查",
+    "fromLabel": "出发地",
+    "deviceLabel": "检查电器",
+    "devDual": "手机／笔记本",
+    "devDryer": "吹风机",
+    "devCustom": "其他电器",
+    "ratingLabel": "电器电压",
+    "rating110": "100–127 V",
+    "rating230": "220–240 V",
+    "ratingDual": "100–240 V 宽电压",
+    "addDest": "添加目的地",
+    "allTypes": "15 种图鉴",
+    "share": "分享清单",
+    "destinations": "对比目的地",
+    "statusDirect": "可直接插",
+    "statusAdapter": "需转接头",
+    "statusConverter": "电压危险",
+    "statusCheckVoltage": "请确认电压",
+    "statusLowVoltage": "电压偏低",
+    "voltage": "电压",
+    "frequency": "频率",
+    "plugTypes": "插座规格",
+    "grounded": "含接地",
+    "ungrounded": "两孔",
+    "remove": "移除",
+    "removedToast": "已移除",
+    "undo": "撤销",
+    "packTitle": "携带建议",
+    "copied": "已复制对比清单与链接。",
+    "pickerTitle": "添加旅游目的地",
+    "searchPlaceholder": "搜索国家、代码（JP）或插头（G）…",
+    "typesTitle": "世界 15 种插头规格（A–O）",
+    "added": "已添加",
+    "add": "添加",
+    "noResults": "无匹配目的地。",
+    "clearSearch": "清除搜索"
+  },
+  "ja": {
+    "appName": "世界のプラグ・電圧",
+    "fromLabel": "出発国",
+    "deviceLabel": "確認する機器",
+    "devDual": "スマホ・PC",
+    "devDryer": "ドライヤー",
+    "devCustom": "その他機器",
+    "ratingLabel": "対応電圧",
+    "addDest": "渡航先を追加",
+    "allTypes": "15種のプラグ",
+    "share": "共有",
+    "statusDirect": "そのまま使える",
+    "statusAdapter": "変換プラグ必要",
+    "statusConverter": "電圧注意",
+    "statusCheckVoltage": "電圧を確認",
+    "statusLowVoltage": "電圧不足",
+    "voltage": "電圧",
+    "frequency": "周波数",
+    "plugTypes": "プラグ形状",
+    "remove": "削除",
+    "removedToast": "削除しました",
+    "undo": "元に戻す",
+    "packTitle": "持ち物まとめ",
+    "copied": "比較リストをコピーしました。",
+    "pickerTitle": "渡航先を追加",
+    "searchPlaceholder": "国名・コード（JP）・プラグ（G）…",
+    "typesTitle": "世界15種のプラグ形状（A–O）",
+    "added": "追加済み",
+    "add": "追加",
+    "noResults": "該当する国がありません。"
+  },
+  "ko": {
+    "appName": "해외 콘센트·전압",
+    "fromLabel": "출발 국가",
+    "deviceLabel": "기기 유형",
+    "devDual": "휴대폰/노트북",
+    "devDryer": "헤어드라이어",
+    "devCustom": "기타 기기",
+    "ratingLabel": "기기 전압",
+    "addDest": "여행지 추가",
+    "allTypes": "15종 플러그",
+    "share": "공유",
+    "statusDirect": "바로 사용",
+    "statusAdapter": "어댑터 필요",
+    "statusConverter": "전압 위험",
+    "statusCheckVoltage": "전압 확인",
+    "statusLowVoltage": "저전압",
+    "voltage": "전압",
+    "frequency": "주파수",
+    "plugTypes": "플러그",
+    "remove": "삭제",
+    "removedToast": "삭제됨",
+    "undo": "되돌리기",
+    "packTitle": "준비물 요약",
+    "copied": "비교 목록을 복사했습니다.",
+    "pickerTitle": "여행지 추가",
+    "searchPlaceholder": "국가명, 코드(JP), 플러그(G)…",
+    "typesTitle": "세계 15종 플러그 규격 (A–O)",
+    "added": "추가됨",
+    "add": "추가",
+    "noResults": "검색 결과 없음."
+  },
+  "es": {
+    "appName": "PlugVoltage",
+    "fromLabel": "Origen",
+    "deviceLabel": "Aparato",
+    "devDual": "Móvil / Portátil",
+    "devDryer": "Secador de pelo",
+    "devCustom": "Otro aparato",
+    "addDest": "Añadir destino",
+    "allTypes": "15 tipos",
+    "share": "Compartir",
+    "statusDirect": "Directo",
+    "statusAdapter": "Adaptador",
+    "statusConverter": "Peligro de voltaje",
+    "voltage": "Voltaje",
+    "frequency": "Frecuencia",
+    "plugTypes": "Enchufes",
+    "remove": "Quitar",
+    "undo": "Deshacer",
+    "packTitle": "Qué llevar",
+    "pickerTitle": "Añadir destinos",
+    "typesTitle": "Los 15 tipos de enchufe (A–O)"
+  },
+  "pt": {
+    "appName": "PlugVoltage",
+    "fromLabel": "Origem",
+    "deviceLabel": "Aparelho",
+    "devDual": "Celular / Notebook",
+    "devDryer": "Secador",
+    "devCustom": "Outro",
+    "addDest": "Adicionar destino",
+    "allTypes": "15 tipos",
+    "share": "Compartilhar",
+    "statusDirect": "Encaixe direto",
+    "statusAdapter": "Adaptador",
+    "statusConverter": "Risco de voltagem",
+    "voltage": "Voltagem",
+    "frequency": "Frequência",
+    "plugTypes": "Tomadas",
+    "remove": "Remover",
+    "undo": "Desfazer",
+    "packTitle": "O que levar",
+    "pickerTitle": "Adicionar destinos",
+    "typesTitle": "15 tipos de tomada (A–O)"
+  },
+  "fr": {
+    "appName": "PlugVoltage",
+    "fromLabel": "Départ",
+    "deviceLabel": "Appareil",
+    "devDual": "Téléphone / PC",
+    "devDryer": "Sèche-cheveux",
+    "devCustom": "Autre appareil",
+    "addDest": "Ajouter",
+    "allTypes": "15 types",
+    "share": "Partager",
+    "statusDirect": "Direct",
+    "statusAdapter": "Adaptateur",
+    "statusConverter": "Danger tension",
+    "voltage": "Tension",
+    "frequency": "Fréquence",
+    "plugTypes": "Prises",
+    "remove": "Retirer",
+    "undo": "Annuler",
+    "packTitle": "À emporter",
+    "pickerTitle": "Ajouter des destinations",
+    "typesTitle": "Les 15 types de prises (A–O)"
+  },
+  "de": {
+    "appName": "PlugVoltage",
+    "fromLabel": "Abreiseland",
+    "deviceLabel": "Gerätetyp",
+    "devDual": "Smartphone / Laptop",
+    "devDryer": "Haartrockner",
+    "devCustom": "Anderes Gerät",
+    "addDest": "Reiseziel hinzufügen",
+    "allTypes": "15 Steckertypen",
+    "share": "Liste teilen",
+    "statusDirect": "Direkt passend",
+    "statusAdapter": "Adapter nötig",
+    "statusConverter": "Spannungsgefahr",
+    "statusCheckVoltage": "Spannung prüfen",
+    "statusLowVoltage": "Unterspannung",
+    "voltage": "Spannung",
+    "frequency": "Frequenz",
+    "plugTypes": "Steckdosen",
+    "remove": "Entfernen",
+    "removedToast": "Entfernt",
+    "undo": "Rückgängig",
+    "packTitle": "Packliste",
+    "pickerTitle": "Reiseziele hinzufügen",
+    "searchPlaceholder": "Land, Code (JP) oder Stecker (G)…",
+    "typesTitle": "Alle 15 weltweiten Steckertypen (A–O)"
+  },
+  "it": {
+    "appName": "PlugVoltage",
+    "fromLabel": "Partenza",
+    "deviceLabel": "Dispositivo",
+    "devDual": "Telefono / PC",
+    "devDryer": "Asciugacapelli",
+    "devCustom": "Altro",
+    "addDest": "Aggiungi meta",
+    "allTypes": "15 tipi",
+    "share": "Condividi",
+    "statusDirect": "Diretto",
+    "statusAdapter": "Adattatore",
+    "statusConverter": "Pericolo tensione",
+    "voltage": "Tensione",
+    "frequency": "Frequenza",
+    "plugTypes": "Prese",
+    "remove": "Rimuovi",
+    "undo": "Annulla",
+    "packTitle": "Cosa portare",
+    "pickerTitle": "Aggiungi destinazioni",
+    "typesTitle": "I 15 tipi di spine (A–O)"
+  },
+  "ru": {
+    "appName": "PlugVoltage",
+    "fromLabel": "Откуда",
+    "deviceLabel": "Устройство",
+    "devDual": "Смартфон / Ноутбук",
+    "devDryer": "Фен",
+    "devCustom": "Другое",
+    "addDest": "Добавить страну",
+    "allTypes": "15 типов вилок",
+    "share": "Поделиться",
+    "statusDirect": "Подходит",
+    "statusAdapter": "Нужен адаптер",
+    "statusConverter": "Опасно: напряжение",
+    "voltage": "Напряжение",
+    "frequency": "Частота",
+    "plugTypes": "Розетки",
+    "remove": "Удалить",
+    "undo": "Отменить",
+    "packTitle": "Что взять",
+    "pickerTitle": "Добавить страны",
+    "typesTitle": "15 типов розеток (A–O)"
+  },
+  "tr": {
+    "appName": "PlugVoltage",
+    "fromLabel": "Kalkış",
+    "deviceLabel": "Cihaz",
+    "devDual": "Telefon / Bilgisayar",
+    "devDryer": "Saç kurutma",
+    "devCustom": "Diğer",
+    "addDest": "Hedef ekle",
+    "allTypes": "15 priz tipi",
+    "share": "Paylaş",
+    "statusDirect": "Doğrudan uyumlu",
+    "statusAdapter": "Adaptör gerekli",
+    "statusConverter": "Voltaj tehlikesi",
+    "voltage": "Voltaj",
+    "frequency": "Frekans",
+    "plugTypes": "Prizler",
+    "remove": "Kaldır",
+    "undo": "Geri al",
+    "packTitle": "Ne almalı",
+    "pickerTitle": "Hedef ekle",
+    "typesTitle": "15 dünya priz tipi (A–O)"
+  },
+  "ar": {
+    "appName": "PlugVoltage",
+    "fromLabel": "بلد المغادرة",
+    "deviceLabel": "الجهاز",
+    "devDual": "هاتف / حاسوب",
+    "devDryer": "مجفف شعر",
+    "devCustom": "جهاز آخر",
+    "ratingLabel": "جهد الجهاز",
+    "addDest": "إضافة وجهة",
+    "allTypes": "15 نوع مقبس",
+    "share": "مشاركة القائمة",
+    "statusDirect": "متوافق مباشرة",
+    "statusAdapter": "يلزم محول قابس",
+    "statusConverter": "خطر اختلاف الجهد",
+    "statusCheckVoltage": "تحقق من الجهد",
+    "statusLowVoltage": "جهد منخفض",
+    "voltage": "الجهد",
+    "frequency": "التردد",
+    "plugTypes": "المقابس",
+    "remove": "إزالة",
+    "removedToast": "تمت الإزالة",
+    "undo": "تراجع",
+    "packTitle": "ماذا تأخذ معك",
+    "pickerTitle": "إضافة وجهات",
+    "searchPlaceholder": "ابحث عن دولة أو رمز (JP) أو قابس (G)…",
+    "typesTitle": "جميع أنواع المقابس العالمية الـ 15 (A–O)",
+    "added": "مضاف",
+    "add": "إضافة",
+    "noResults": "لا توجد نتائج مطابقة."
+  },
+  "hi": {
+    "appName": "PlugVoltage",
+    "fromLabel": "प्रस्थान देश",
+    "deviceLabel": "उपकरण",
+    "devDual": "फ़ोन / लैपटॉप",
+    "devDryer": "हेयर ड्रायर",
+    "devCustom": "अन्य उपकरण",
+    "addDest": "देश जोड़ें",
+    "allTypes": "15 प्लग प्रकार",
+    "share": "साझा करें",
+    "statusDirect": "सीधा फ़िट",
+    "statusAdapter": "एडॉप्टर चाहिए",
+    "statusConverter": "वोल्टेज ख़तरा",
+    "voltage": "वोल्टेज",
+    "frequency": "आवृत्ति",
+    "plugTypes": "सॉकेट",
+    "remove": "हटाएँ",
+    "undo": "पूर्ववत",
+    "packTitle": "क्या साथ रखें",
+    "pickerTitle": "गंतव्य जोड़ें",
+    "typesTitle": "15 विश्व प्लग प्रकार (A–O)"
+  },
+  "bn": {
+    "appName": "PlugVoltage",
+    "fromLabel": "যাত্রার দেশ",
+    "deviceLabel": "যন্ত্র",
+    "devDual": "ফোন / ল্যাপটপ",
+    "devDryer": "হেয়ার ড্রায়ার",
+    "devCustom": "অন্যান্য",
+    "addDest": "গন্তব্য যোগ করুন",
+    "allTypes": "১৫টি প্লাগ ধরন",
+    "share": "শেয়ার করুন",
+    "statusDirect": "সরাসরি লাগবে",
+    "statusAdapter": "অ্যাডাপ্টার লাগবে",
+    "statusConverter": "ভোল্টেজ ঝুঁকি",
+    "voltage": "ভোল্টেজ",
+    "frequency": "ফ্রিকোয়েন্সি",
+    "plugTypes": "সকেট",
+    "remove": "সরান",
+    "undo": "ফিরিয়ে আনুন",
+    "packTitle": "যা সাথে নেবেন",
+    "pickerTitle": "গন্তব্য যোগ করুন",
+    "typesTitle": "১৫টি বিশ্ব প্লাগ ধরন (A–O)"
+  },
+  "id": {
+    "appName": "PlugVoltage",
+    "fromLabel": "Asal",
+    "deviceLabel": "Perangkat",
+    "devDual": "Ponsel / Laptop",
+    "devDryer": "Pengering rambut",
+    "devCustom": "Lainnya",
+    "addDest": "Tambah tujuan",
+    "allTypes": "15 tipe colokan",
+    "share": "Bagikan",
+    "statusDirect": "Langsung cocok",
+    "statusAdapter": "Perlu adaptor",
+    "statusConverter": "Bahaya voltase",
+    "voltage": "Voltase",
+    "frequency": "Frekuensi",
+    "plugTypes": "Colokan",
+    "remove": "Hapus",
+    "undo": "Urungkan",
+    "packTitle": "Perlu dibawa",
+    "pickerTitle": "Tambah tujuan",
+    "typesTitle": "15 tipe colokan dunia (A–O)"
+  },
+  "vi": {
+    "appName": "PlugVoltage",
+    "fromLabel": "Điểm đi",
+    "deviceLabel": "Thiết bị",
+    "devDual": "Điện thoại / Laptop",
+    "devDryer": "Máy sấy tóc",
+    "devCustom": "Thiết bị khác",
+    "addDest": "Thêm điểm đến",
+    "allTypes": "15 loại phích",
+    "share": "Chia sẻ",
+    "statusDirect": "Cắm trực tiếp",
+    "statusAdapter": "Cần đầu chuyển",
+    "statusConverter": "Nguy hiểm điện áp",
+    "voltage": "Điện áp",
+    "frequency": "Tần số",
+    "plugTypes": "Ổ cắm",
+    "remove": "Xóa",
+    "undo": "Hoàn tác",
+    "packTitle": "Cần mang theo",
+    "pickerTitle": "Thêm điểm đến",
+    "typesTitle": "15 loại phích cắm thế giới (A–O)"
+  },
+  "th": {
+    "appName": "PlugVoltage",
+    "fromLabel": "ต้นทาง",
+    "deviceLabel": "อุปกรณ์",
+    "devDual": "มือถือ / โน้ตบุ๊ก",
+    "devDryer": "ไดร์เป่าผม",
+    "devCustom": "อุปกรณ์อื่น",
+    "addDest": "เพิ่มปลายทาง",
+    "allTypes": "ปลั๊ก 15 แบบ",
+    "share": "แชร์รายการ",
+    "statusDirect": "เสียบได้ทันที",
+    "statusAdapter": "ต้องใช้อะแดปเตอร์",
+    "statusConverter": "อันตรายแรงดันไฟ",
+    "voltage": "แรงดันไฟ",
+    "frequency": "ความถี่",
+    "plugTypes": "เต้ารับ",
+    "remove": "ลบ",
+    "undo": "เลิกทำ",
+    "packTitle": "สิ่งที่ควรเตรียม",
+    "pickerTitle": "เพิ่มปลายทาง",
+    "typesTitle": "หัวปลั๊กมาตรฐานโลก 15 แบบ (A–O)"
+  }
+};
+
+// Fill missing keys from English safely so every locale has 100% key parity.
+const messages = {};
+for (const code of Object.keys(BASE_MESSAGES)) {
+  messages[code] = { ...BASE_MESSAGES[code], ...APP_MESSAGES.en, ...(APP_MESSAGES[code] || {}) };
+}
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const LANG_KEY = 'plug-voltage.language';
+const STATE_KEY = 'plug-voltage.state';
+const MAX_DEST = 8;
+
+const languageSelect = el('language');
+const helpDialog = el('helpDialog');
+const pickerDialog = el('pickerDialog');
+const typesDialog = el('typesDialog');
+const toast = el('toast');
+const errorBanner = el('errorBanner');
+let toastTimer = 0;
+let lastRemoved = null;
+
+// Safe global error escape hatch (never leave user on a silent blank page).
+function showFatalBanner() {
+  if (errorBanner) errorBanner.hidden = false;
+}
+window.addEventListener('error', showFatalBanner);
+window.addEventListener('unhandledrejection', showFatalBanner);
+el('errorReset').addEventListener('click', () => {
+  try { localStorage.removeItem(STATE_KEY); localStorage.removeItem(LANG_KEY); } catch {}
+  try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch {}
+  const freshHome = defaultHomeForLang(activeLang());
+  appState.home = freshHome;
+  appState.destinations = defaultDestsForHome(freshHome);
+  appState.device = 'dual';
+  appState.rating = voltageClassForCountry(freshHome);
+  errorBanner.hidden = true;
+  renderAll();
+});
+
+// Safe hook used by site.js after manual SW update check.
+function canApplyUpdate() { return true; }
+
+function showToast(message, durationMs = 2000, actionLabel = '', onAction = null) {
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  toast.replaceChildren();
+  const textNode = document.createElement('span');
+  textNode.textContent = String(message ?? '');
+  toast.appendChild(textNode);
+  if (actionLabel && typeof onAction === 'function') {
+    const act = document.createElement('button');
+    act.type = 'button';
+    act.textContent = actionLabel;
+    act.addEventListener('click', () => {
+      clearTimeout(toastTimer);
+      hideToast();
+      onAction();
+    });
+    toast.appendChild(act);
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(hideToast, durationMs);
+}
+
+function hideToast() {
+  if (!toast) return;
+  toast.classList.remove('show');
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+function activeLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function t(key) {
+  const dict = messages[activeLang()] || messages.en;
+  return dict[key] ?? messages.en[key] ?? key;
+}
+
+// Render simple **bold** markers safely as DOM nodes (never innerHTML on user data).
+function setFormattedText(node, text) {
+  node.replaceChildren();
+  const parts = String(text || '').split(/(\*\*[^*]+\*\*)/g);
+  for (const part of parts) {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      const strong = document.createElement('strong');
+      strong.textContent = part.slice(2, -2);
+      node.appendChild(strong);
+    } else if (part) {
+      node.appendChild(document.createTextNode(part));
+    }
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+
+function defaultHomeForLang(lang) {
+  return HOME_BY_LOCALE[lang] || 'US';
+}
+
+function defaultDestsForHome(home) {
+  const pool = ['JP', 'GB', 'DE', 'FR', 'US', 'TW'];
+  return pool.filter(c => c !== home).slice(0, 3);
+}
+
+function voltageClassForCountry(code) {
+  const c = COUNTRY_BY_CODE[code];
+  if (!c) return '110';
+  return c.vMin >= 200 ? '230' : '110';
+}
+
+function loadState() {
+  const lang = activeLang();
+  const fallbackHome = defaultHomeForLang(lang);
+  const state = {
+    schemaVersion: 1,
+    home: fallbackHome,
+    destinations: defaultDestsForHome(fallbackHome),
+    device: 'dual',
+    rating: voltageClassForCountry(fallbackHome)
+  };
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        if (typeof parsed.home === 'string' && COUNTRY_BY_CODE[parsed.home]) {
+          state.home = parsed.home;
+        }
+        if (Array.isArray(parsed.destinations)) {
+          const valid = [...new Set(parsed.destinations.filter(c => typeof c === 'string' && COUNTRY_BY_CODE[c]))].slice(0, MAX_DEST);
+          if (valid.length) state.destinations = valid;
+        }
+        if (['dual', 'dryer', 'custom'].includes(parsed.device)) {
+          state.device = parsed.device;
+        }
+        if (['110', '230', 'dual'].includes(parsed.rating)) {
+          state.rating = parsed.rating;
+        } else {
+          state.rating = voltageClassForCountry(state.home);
+        }
+      }
+    }
+  } catch { /* Safe fallback when storage is corrupt or blocked */ }
+
+  // Deep link hash overrides view safely without destroying invalid keys.
+  const hash = location.hash.startsWith('#') ? location.hash.slice(1) : '';
+  if (hash) {
+    const params = new URLSearchParams(hash);
+    const h = (params.get('home') || '').toUpperCase();
+    if (COUNTRY_BY_CODE[h]) state.home = h;
+    const destParam = params.get('dest');
+    if (destParam !== null) {
+      const list = [...new Set(destParam.split(',').map(s => s.trim().toUpperCase()).filter(c => COUNTRY_BY_CODE[c]))].slice(0, MAX_DEST);
+      if (list.length) state.destinations = list;
+    }
+    const dev = params.get('dev');
+    if (['dual', 'dryer', 'custom'].includes(dev)) state.device = dev;
+    const dv = params.get('dv');
+    if (['110', '230', 'dual'].includes(dv)) state.rating = dv;
+  }
+  return state;
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify({
+      schemaVersion: 1,
+      home: appState.home,
+      destinations: appState.destinations,
+      device: appState.device,
+      rating: appState.rating
+    }));
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const params = new URLSearchParams();
+    params.set('home', appState.home);
+    if (appState.destinations.length) params.set('dest', appState.destinations.join(','));
+    if (appState.device !== 'dual') {
+      params.set('dev', appState.device);
+      params.set('dv', appState.rating);
+    }
+    const nextHash = '#' + params.toString();
+    if (location.hash !== nextHash) {
+      try { history.replaceState(null, '', nextHash); } catch {}
+    }
+  }
+}
+
+const appState = loadState();
+
+// Plug physical compatibility analysis.
+function plugMatchStatus(homeCountry, socketType) {
+  if (homeCountry.plugs.includes(socketType)) return 'match';
+  for (const hp of homeCountry.plugs) {
+    const spec = PLUG_SPECS[hp];
+    if (spec && spec.fits.includes(socketType)) return 'compat';
+  }
+  return 'none';
+}
+
+function evaluateDestination(home, dest) {
+  const matchStates = dest.plugs.map(p => plugMatchStatus(home, p));
+  const hasDirect = matchStates.includes('match');
+  const hasCompat = matchStates.includes('compat');
+  const adapterNeeded = !hasDirect && !hasCompat;
+  const ungroundedOnly = !hasDirect && hasCompat;
+
+  const isDual = appState.device === 'dual' || appState.rating === 'dual';
+  const deviceBand = isDual ? 'dual' : appState.rating; // '110' | '230' | 'dual'
+
+  let vStatus = 'ok'; // ok | slightLow | slightHigh | low | mixed | danger
+  if (!isDual) {
+    const mixed = dest.vMin < 160 && dest.vMax >= 200;
+    if (mixed) {
+      vStatus = 'mixed';
+    } else if (deviceBand === '110') {
+      if (dest.vMax >= 200) vStatus = 'danger';
+      else if (dest.vMax <= 105 && home.vMin >= 115) vStatus = 'slightLow';
+      else if (dest.vMin >= 115 && home.vMax <= 105) vStatus = 'slightHigh';
+    } else if (deviceBand === '230') {
+      if (dest.vMax < 160) vStatus = 'low';
+    }
+  }
+
+  let tone = 'ok';
+  let statusKey = 'statusDirect';
+  let subKey = 'subDirectOk';
+  if (vStatus === 'danger') {
+    tone = 'danger';
+    statusKey = 'statusConverter';
+    subKey = 'subConverterDanger';
+  } else if (vStatus === 'mixed') {
+    tone = 'warn';
+    statusKey = 'statusCheckVoltage';
+    subKey = 'subMixedWarning';
+  } else if (vStatus === 'low') {
+    tone = 'warn';
+    statusKey = 'statusLowVoltage';
+    subKey = 'subLowVoltage';
+  } else if (adapterNeeded) {
+    tone = 'warn';
+    statusKey = 'statusAdapter';
+    subKey = isDual ? 'subAdapterOk' : 'subAdapterDryerOk';
+  } else if (ungroundedOnly) {
+    tone = 'warn';
+    statusKey = 'statusDirect';
+    subKey = 'subAdapterUngrounded';
+  } else if (vStatus === 'slightLow') {
+    tone = 'ok';
+    statusKey = 'statusDirect';
+    subKey = 'subSlightlyLower';
+  } else if (vStatus === 'slightHigh') {
+    tone = 'warn';
+    statusKey = 'statusDirect';
+    subKey = 'subSlightlyHigher';
+  }
+
+  // Frequency difference check (e.g., 60 vs 50; 50/60 covers both with note).
+  const homeHz = home.hz;
+  const destHz = dest.hz;
+  const freqDiff = homeHz !== destHz && (homeHz === '50/60' || destHz === '50/60' ||
+    (homeHz === '50' && destHz === '60') || (homeHz === '60' && destHz === '50'));
+
+  // Suggested adapter label for packing list.
+  const recommendedPlug = adapterNeeded ? (dest.plugs.includes('G') ? 'G' :
+    dest.plugs.includes('I') ? 'I' :
+    dest.plugs.includes('C') ? 'C' : dest.plugs[0]) : null;
+
+  return {
+    matchStates,
+    hasDirect,
+    hasCompat,
+    adapterNeeded,
+    vStatus,
+    tone,
+    statusKey,
+    subKey,
+    freqDiff,
+    recommendedPlug
+  };
+}
+
+function formatPlugList(plugs) {
+  return plugs.join(' · ');
+}
+
+function buildStatusIcon(tone) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 20 20');
+  svg.setAttribute('width', '18');
+  svg.setAttribute('height', '18');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('fill', 'none');
+  path.setAttribute('stroke', 'currentColor');
+  path.setAttribute('stroke-width', '2');
+  path.setAttribute('stroke-linecap', 'round');
+  path.setAttribute('stroke-linejoin', 'round');
+  if (tone === 'ok') {
+    path.setAttribute('d', 'M4.5 10.5l3.5 3.5 7.5-8');
+  } else if (tone === 'danger') {
+    path.setAttribute('d', 'M10 3L2.5 16.5h15L10 3zM10 8v4M10 14.5h.01');
+  } else {
+    path.setAttribute('d', 'M10 3.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM10 7.2v3.8M10 13.5h.01');
+  }
+  svg.appendChild(path);
+  return svg;
+}
+
+function renderHomeSelect() {
+  const lang = activeLang();
+  const prev = homeSelect.value;
+  homeSelect.replaceChildren();
+  const sorted = [...COUNTRIES].sort((a, b) => getCountryName(a, lang).localeCompare(getCountryName(b, lang), lang));
+  for (const c of sorted) {
+    const label = `${c.code} · ${getCountryName(c, lang)} (${c.vLabel}, ${c.plugs.join('/')})`;
+    homeSelect.add(new Option(label, c.code));
+  }
+  homeSelect.value = COUNTRY_BY_CODE[appState.home] ? appState.home : (prev || 'US');
+}
+
+function renderDeviceControls() {
+  const map = { dual: 'devDual', dryer: 'devDryer', custom: 'devCustom' };
+  for (const [key, id] of Object.entries(map)) {
+    el(id).setAttribute('aria-pressed', String(appState.device === key));
+  }
+  const showRating = appState.device !== 'dual';
+  el('ratingRow').hidden = !showRating;
+  const rMap = { '110': 'rate110', '230': 'rate230', dual: 'rateDual' };
+  for (const [key, id] of Object.entries(rMap)) {
+    el(id).setAttribute('aria-pressed', String(appState.rating === key));
+  }
+}
+
+function removeDestination(code) {
+  const idx = appState.destinations.indexOf(code);
+  if (idx === -1) return;
+  const lang = activeLang();
+  appState.destinations.splice(idx, 1);
+  lastRemoved = { code, index: idx };
+  saveState();
+  renderAll();
+  showToast(
+    `${t('removedToast')}: ${getCountryName(code, lang)}`,
+    4500,
+    t('undo'),
+    () => {
+      if (!appState.destinations.includes(code) && appState.destinations.length < MAX_DEST) {
+        appState.destinations.splice(Math.min(idx, appState.destinations.length), 0, code);
+        lastRemoved = null;
+        saveState();
+        renderAll();
+      }
+    }
+  );
+}
+
+function addDestination(code) {
+  if (!COUNTRY_BY_CODE[code] || appState.destinations.includes(code)) return;
+  if (appState.destinations.length >= MAX_DEST) {
+    showToast(t('maxReached'), 2400);
+    return;
+  }
+  appState.destinations.push(code);
+  saveState();
+  renderAll();
+}
+
+function renderChips() {
+  const lang = activeLang();
+  const wrap = el('destChips');
+  wrap.replaceChildren();
+  for (const code of appState.destinations) {
+    const chip = document.createElement('span');
+    chip.className = 'dest-chip';
+    const iso = document.createElement('span');
+    iso.className = 'iso';
+    iso.dir = 'ltr';
+    iso.textContent = code;
+    const name = document.createElement('span');
+    name.textContent = getCountryName(code, lang);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip-remove';
+    btn.textContent = '×';
+    btn.setAttribute('aria-label', `${t('remove')} ${getCountryName(code, lang)}`);
+    btn.addEventListener('click', () => removeDestination(code));
+    chip.append(iso, name, btn);
+    wrap.appendChild(chip);
+  }
+}
+
+function renderCards() {
+  const lang = activeLang();
+  const home = COUNTRY_BY_CODE[appState.home];
+  const grid = el('compareGrid');
+  grid.replaceChildren();
+
+  if (!appState.destinations.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent = t('packEmpty');
+    grid.appendChild(empty);
+    return;
+  }
+
+  for (const code of appState.destinations) {
+    const dest = COUNTRY_BY_CODE[code];
+    const evalRes = evaluateDestination(home, dest);
+
+    const card = document.createElement('article');
+    card.className = `dest-card tone-${evalRes.tone}`;
+
+    // Header
+    const head = document.createElement('div');
+    head.className = 'card-head';
+    const titleGroup = document.createElement('div');
+    titleGroup.className = 'card-title-group';
+    const codeBadge = document.createElement('span');
+    codeBadge.className = 'country-code';
+    codeBadge.dir = 'ltr';
+    codeBadge.textContent = dest.code;
+    const heading = document.createElement('h3');
+    heading.textContent = getCountryName(dest, lang);
+    titleGroup.append(codeBadge, heading);
+
+    const rmBtn = document.createElement('button');
+    rmBtn.type = 'button';
+    rmBtn.className = 'card-remove';
+    rmBtn.textContent = '×';
+    rmBtn.setAttribute('aria-label', `${t('remove')} ${getCountryName(dest, lang)}`);
+    rmBtn.addEventListener('click', () => removeDestination(dest.code));
+    head.append(titleGroup, rmBtn);
+
+    // Verdict banner
+    const verdict = document.createElement('div');
+    verdict.className = 'verdict-box';
+    const vTitle = document.createElement('div');
+    vTitle.className = 'verdict-title';
+    vTitle.append(buildStatusIcon(evalRes.tone), document.createTextNode(t(evalRes.statusKey)));
+    const vSub = document.createElement('p');
+    vSub.className = 'verdict-sub';
+    vSub.textContent = t(evalRes.subKey);
+    verdict.append(vTitle, vSub);
+
+    // Technical metrics
+    const metrics = document.createElement('div');
+    metrics.className = 'metrics-grid';
+    const metricItems = [
+      [t('voltage'), dest.vLabel],
+      [t('frequency'), `${dest.hz} Hz`],
+      [t('plugTypes'), formatPlugList(dest.plugs)]
+    ];
+    for (const [label, value] of metricItems) {
+      const m = document.createElement('div');
+      m.className = 'metric';
+      const ml = document.createElement('span');
+      ml.className = 'metric-label';
+      ml.textContent = label;
+      const mv = document.createElement('span');
+      mv.className = 'metric-value';
+      mv.dir = 'ltr';
+      mv.textContent = value;
+      m.append(ml, mv);
+      metrics.appendChild(m);
+    }
+
+    // SVG socket diagrams
+    const plugsRow = document.createElement('div');
+    plugsRow.className = 'plugs-row';
+    dest.plugs.forEach((p, idx) => {
+      const spec = PLUG_SPECS[p];
+      const match = evalRes.matchStates[idx];
+      const fig = document.createElement('div');
+      fig.className = 'plug-figure' + (match === 'match' ? ' is-match' : match === 'compat' ? ' is-compat' : '');
+      fig.appendChild(createSocketSVG(p, 62));
+      const cap = document.createElement('span');
+      cap.className = 'plug-caption';
+      cap.dir = 'ltr';
+      cap.textContent = `${t('typeLabel')} ${p}`;
+      const sub = document.createElement('span');
+      sub.className = 'plug-sub';
+      sub.textContent = spec.grounded ? t('grounded') : t('ungrounded');
+      fig.append(cap, sub);
+      plugsRow.appendChild(fig);
+    });
+
+    card.append(head, verdict, metrics, plugsRow);
+
+    if (dest.note) {
+      const note = document.createElement('p');
+      note.className = 'card-note' + (evalRes.vStatus === 'danger' || dest.note === 'noteHighVTypeA' ? ' is-warning' : '');
+      note.textContent = t(dest.note);
+      card.appendChild(note);
+    }
+
+    grid.appendChild(card);
+  }
+}
+
+function renderPackSummary() {
+  const lang = activeLang();
+  const home = COUNTRY_BY_CODE[appState.home];
+  const box = el('packSummary');
+  box.replaceChildren();
+
+  const head = document.createElement('div');
+  head.className = 'pack-head';
+  const h2 = document.createElement('h2');
+  h2.textContent = t('packTitle');
+  head.appendChild(h2);
+  box.appendChild(head);
+
+  const lines = document.createElement('div');
+  lines.className = 'pack-lines';
+
+  if (!appState.destinations.length) {
+    const p = document.createElement('p');
+    p.textContent = t('packEmpty');
+    lines.appendChild(p);
+    box.appendChild(lines);
+    return;
+  }
+
+  const needed = new Map();
+  const noNeed = [];
+  let hasDanger = false;
+  let hasFreqDiff = false;
+
+  for (const code of appState.destinations) {
+    const dest = COUNTRY_BY_CODE[code];
+    const res = evaluateDestination(home, dest);
+    if (res.vStatus === 'danger' || res.vStatus === 'mixed') hasDanger = true;
+    if (res.freqDiff) hasFreqDiff = true;
+    if (res.adapterNeeded && res.recommendedPlug) {
+      if (!needed.has(res.recommendedPlug)) needed.set(res.recommendedPlug, []);
+      needed.get(res.recommendedPlug).push(getCountryName(dest, lang));
+    } else {
+      noNeed.push(getCountryName(dest, lang));
+    }
+  }
+
+  if (needed.size === 0) {
+    const p = document.createElement('p');
+    p.textContent = t('packDirectAll');
+    lines.appendChild(p);
+  } else {
+    const p = document.createElement('p');
+    p.appendChild(document.createTextNode(t('packNeedLabel')));
+    const pills = document.createElement('span');
+    pills.className = 'adapter-pills';
+    for (const [plug, countries] of needed.entries()) {
+      const b = document.createElement('span');
+      b.className = 'adapter-badge';
+      b.dir = 'ltr';
+      b.textContent = `Type ${plug}`;
+      b.title = countries.join(', ');
+      pills.appendChild(b);
+    }
+    p.appendChild(pills);
+    lines.appendChild(p);
+  }
+
+  if (noNeed.length && needed.size > 0) {
+    const p = document.createElement('p');
+    p.appendChild(document.createTextNode(`${t('packNoNeedLabel')} `));
+    const badge = document.createElement('span');
+    badge.className = 'adapter-badge neutral';
+    badge.textContent = noNeed.join(' · ');
+    p.appendChild(badge);
+    lines.appendChild(p);
+  }
+
+  if (hasDanger) {
+    const warn = document.createElement('p');
+    warn.className = 'pack-note danger';
+    warn.textContent = t('packSafetyDryer');
+    lines.appendChild(warn);
+  } else if (appState.device === 'dual') {
+    const hint = document.createElement('p');
+    hint.className = 'pack-note';
+    hint.textContent = t('packDualHint');
+    lines.appendChild(hint);
+  }
+
+  if (hasFreqDiff) {
+    const freq = document.createElement('p');
+    freq.className = 'pack-note';
+    freq.textContent = t('packFreqDiff');
+    lines.appendChild(freq);
+  }
+
+  box.appendChild(lines);
+}
+
+// Destination picker
+function renderPresets() {
+  const wrap = el('presetRow');
+  wrap.replaceChildren();
+  const defs = [
+    ['eastAsia', 'presetEastAsia'],
+    ['europe', 'presetEurope'],
+    ['seAsia', 'presetSeAsia'],
+    ['oceania', 'presetOceania'],
+    ['americas', 'presetAmericas']
+  ];
+  for (const [key, labelKey] of defs) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'preset-btn';
+    btn.textContent = t(labelKey);
+    btn.addEventListener('click', () => {
+      const codes = TRIP_PRESETS[key].filter(c => c !== appState.home).slice(0, MAX_DEST);
+      appState.destinations = codes;
+      saveState();
+      renderAll();
+      renderPickerList();
+      pickerDialog.close();
+    });
+    wrap.appendChild(btn);
+  }
+}
+
+function renderPickerList() {
+  const lang = activeLang();
+  const q = el('countrySearch').value.trim().toLowerCase();
+  el('clearSearchBtn').hidden = !q;
+
+  const list = el('countryList');
+  list.replaceChildren();
+
+  const matches = COUNTRIES.filter(c => {
+    if (!q) return true;
+    const localName = getCountryName(c, lang).toLowerCase();
+    const matchPlug = c.plugs.some(p => p.toLowerCase() === q || (`type ${p.toLowerCase()}`) === q);
+    return c.code.toLowerCase().includes(q) ||
+           c.en.toLowerCase().includes(q) ||
+           c.zhTW.toLowerCase().includes(q) ||
+           localName.includes(q) ||
+           matchPlug;
+  }).sort((a, b) => getCountryName(a, lang).localeCompare(getCountryName(b, lang), lang));
+
+  el('pickerCount').textContent = `${appState.destinations.length} / ${MAX_DEST}`;
+
+  if (!matches.length) {
+    const li = document.createElement('li');
+    li.className = 'empty-state';
+    li.textContent = t('noResults');
+    list.appendChild(li);
+    return;
+  }
+
+  for (const c of matches) {
+    const isAdded = appState.destinations.includes(c.code);
+    const li = document.createElement('li');
+    li.className = 'country-item';
+    const info = document.createElement('div');
+    info.className = 'country-item-info';
+    const name = document.createElement('span');
+    name.className = 'country-item-name';
+    name.textContent = `${c.code} · ${getCountryName(c, lang)}`;
+    const meta = document.createElement('span');
+    meta.className = 'country-item-meta';
+    meta.dir = 'ltr';
+    meta.textContent = `${c.vLabel} · ${c.hz} Hz · Type ${c.plugs.join('/')}`;
+    info.append(name, meta);
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'country-toggle' + (isAdded ? ' is-added' : '');
+    toggle.textContent = isAdded ? t('added') : t('add');
+    toggle.addEventListener('click', () => {
+      if (appState.destinations.includes(c.code)) {
+        appState.destinations = appState.destinations.filter(x => x !== c.code);
+        saveState();
+        renderAll();
+      } else {
+        addDestination(c.code);
+      }
+      renderPickerList();
+    });
+    li.append(info, toggle);
+    list.appendChild(li);
+  }
+}
+
+function renderTypesChart() {
+  const grid = el('typesGrid');
+  grid.replaceChildren();
+  for (const spec of Object.values(PLUG_SPECS)) {
+    const card = document.createElement('article');
+    card.className = 'type-card';
+    card.appendChild(createSocketSVG(spec.code, 72));
+    const title = document.createElement('strong');
+    title.dir = 'ltr';
+    title.textContent = `Type ${spec.code}`;
+    const meta = document.createElement('span');
+    meta.className = 'type-spec';
+    meta.dir = 'ltr';
+    meta.textContent = `${spec.amps} · ${spec.volts}`;
+    const note = document.createElement('p');
+    note.textContent = t(spec.note);
+    card.append(title, meta, note);
+    grid.appendChild(card);
+  }
+}
+
+// Share readable summary + deep link (R053 + R102).
+function buildShareText() {
+  const lang = activeLang();
+  const home = COUNTRY_BY_CODE[appState.home];
+  const lines = [`${t('shareTitle')} (${getCountryName(home, lang)} ${home.vLabel} · ${home.plugs.join('/')})`];
+  for (const code of appState.destinations) {
+    const dest = COUNTRY_BY_CODE[code];
+    const res = evaluateDestination(home, dest);
+    lines.push(`- ${getCountryName(dest, lang)} (${dest.vLabel}, ${dest.hz} Hz, ${dest.plugs.join('/')}): ${t(res.statusKey)}`);
+  }
+  const shareUrl = location.protocol === 'file:'
+    ? `https://peterkuo.github.io/plug-voltage/${location.hash || ''}`
+    : location.href;
+  lines.push(shareUrl);
+  return lines.join('\n');
+}
+
+async function handleShare() {
+  const text = buildShareText();
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: t('appName'), text });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(t('copied'), 2200);
+      return;
+    } catch {}
+  }
+  showToast(t('shareFailed'), 3200);
+}
+
+// Translations & shell wiring
+const homeSelect = el('homeCountry');
+el('version').textContent = `${RELEASE} · Beta`;
+languageSelect.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) {
+  languageSelect.add(new Option(text.name, code));
+}
+
+function translate() {
+  const code = activeLang();
+  const dict = messages[code] || messages.en;
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = dict.appName;
+  el('appTitle').textContent = dict.appName;
+  languageSelect.options[0].textContent = dict.auto;
+  languageSelect.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    if (el(id)) el(id).setAttribute('aria-label', dict[id]);
+  }
+  el('closePicker').setAttribute('aria-label', dict.close);
+  el('closeTypes').setAttribute('aria-label', dict.close);
+  el('countrySearch').placeholder = dict.searchPlaceholder;
+  for (const node of document.querySelectorAll('[data-text]')) {
+    if (dict[node.dataset.text]) node.textContent = dict[node.dataset.text];
+  }
+  setFormattedText(el('helpIntroBody'), dict.helpIntroBody);
+  setFormattedText(el('helpVoltageBody'), dict.helpVoltageBody);
+  setFormattedText(el('helpSafetyBody'), dict.helpSafetyBody);
+  const fb = el('feedback');
+  if (fb) {
+    const params = new URLSearchParams({ app: 'plug-voltage', v: RELEASE, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  renderAll();
+  renderPresets();
+  if (pickerDialog.open) renderPickerList();
+  if (typesDialog.open) renderTypesChart();
+}
+
+function renderAll() {
+  renderHomeSelect();
+  renderDeviceControls();
+  renderChips();
+  renderCards();
+  renderPackSummary();
+}
+
+languageSelect.onchange = () => {
+  choice = matchLanguage(languageSelect.value);
+  try {
+    if (choice) localStorage.setItem(LANG_KEY, choice);
+    else localStorage.removeItem(LANG_KEY);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+homeSelect.addEventListener('change', () => {
+  if (COUNTRY_BY_CODE[homeSelect.value]) {
+    appState.home = homeSelect.value;
+    if (appState.device === 'dryer' && appState.rating !== 'dual') {
+      appState.rating = voltageClassForCountry(appState.home);
+    }
+    saveState();
+    renderAll();
+  }
+});
+
+for (const id of ['devDual', 'devDryer', 'devCustom']) {
+  el(id).addEventListener('click', () => {
+    const nextDev = el(id).dataset.device;
+    appState.device = nextDev;
+    if (nextDev === 'dryer' && appState.rating === 'dual') {
+      appState.rating = voltageClassForCountry(appState.home);
+    }
+    saveState();
+    renderAll();
+  });
+}
+
+for (const id of ['rate110', 'rate230', 'rateDual']) {
+  el(id).addEventListener('click', () => {
+    appState.rating = el(id).dataset.rating;
+    saveState();
+    renderAll();
+  });
+}
+
+el('addDestBtn').addEventListener('click', () => {
+  renderPresets();
+  renderPickerList();
+  pickerDialog.showModal();
+  if (matchMedia('(hover: hover)').matches) {
+    setTimeout(() => el('countrySearch').focus(), 40);
+  }
+});
+
+el('countrySearch').addEventListener('input', renderPickerList);
+el('clearSearchBtn').addEventListener('click', () => {
+  el('countrySearch').value = '';
+  renderPickerList();
+  el('countrySearch').focus();
+});
+
+el('allTypesBtn').addEventListener('click', () => {
+  renderTypesChart();
+  typesDialog.showModal();
+});
+
+el('shareBtn').addEventListener('click', handleShare);
+el('help').addEventListener('click', () => helpDialog.showModal());
+
+// Close dialogs on backdrop click.
+for (const dlg of [helpDialog, pickerDialog, typesDialog]) {
+  dlg.addEventListener('click', event => {
+    if (event.target === dlg) dlg.close();
+  });
+}
+
+// Keyboard '?' shortcut opens Help when not typing in an input/select.
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  const tag = (document.activeElement?.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  if (event.key === '?' && !helpDialog.open && !pickerDialog.open && !typesDialog.open) {
+    event.preventDefault();
+    helpDialog.showModal();
+  }
+});
+
+translate();
+</script>
+</body>
+</html>
