@@ -68,3 +68,11 @@ node --test tools/verify.mjs
   - 無頭 Edge CDP 端對端驗證（`1280×800` 與 `390×844`）：0 重複 `id`、0 寫死根路徑、0 `console.error` / `pageerror`、無水平溢位與右側邊界溢出（`panelR: 376, shareR: 363`）、吹風機高壓警示（PH 220V A 型＋GB 230V）、搜尋新增／移除與 Undo Toast、15 種插頭圖鑑彈窗、`#feedback`／`#moreApps` 連結、`localStorage` 重整還原、`de`／`ar` RTL 無溢位、`file://` 開啟 `offline.html` 互動正常。暫存驗證腳本與截圖已刪除。
 - 實機待測（上線後）：iPhone Safari / Android Chrome 加入主畫面、獨立視窗手動更新、分享選單與線上 GoatCounter 入帳。
 - 轉正（移除 `Beta`）前待辦：補齊其餘 16 語系細部副標／說明翻譯、通過 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T18:08:08.771Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/plug-voltage（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/plug-voltage/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs plug-voltage --sync --queue` 投遞至 `webApps` 待合批收錄。
