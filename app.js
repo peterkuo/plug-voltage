@@ -75,7 +75,7 @@ function activeLang() {
 
 function t(key) {
   const dict = messages[activeLang()] || messages.en;
-  return dict[key] ?? messages.en[key] ?? key;
+  return dict[key] ?? messages.en[key] ?? '';
 }
 
 // Render simple **bold** markers safely as DOM nodes (never innerHTML on user data).

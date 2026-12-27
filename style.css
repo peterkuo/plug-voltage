@@ -38,6 +38,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -267,9 +268,9 @@ button:active { filter: brightness(0.93); }
 .dest-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 2px;
   min-height: 44px;
-  padding: 2px 4px 2px 9px;
+  padding: 0 0 0 10px;
   border-radius: 999px;
   background: var(--bg);
   border: 1px solid var(--line-strong);
@@ -287,10 +288,10 @@ button:active { filter: brightness(0.93); }
   background: var(--surface-alt);
 }
 .chip-remove {
-  min-width: 34px;
-  min-height: 34px;
-  width: 34px;
-  height: 34px;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -785,8 +786,8 @@ footer summary { color: var(--accent); cursor: pointer; }
 }
 #toast button {
   min-width: 44px;
-  min-height: 36px;
-  padding: 4px 10px;
+  min-height: 44px;
+  padding: 4px 12px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.35);
   background: rgba(255, 255, 255, 0.14);
@@ -841,15 +842,15 @@ footer summary { color: var(--accent); cursor: pointer; }
   .chip-list::-webkit-scrollbar { display: none; }
   .dest-chip {
     flex-shrink: 0;
-    padding: 2px 2px 2px 8px;
-    gap: 4px;
+    padding: 0 0 0 9px;
+    gap: 2px;
     font-size: 0.82rem;
   }
   .chip-remove {
-    min-width: 30px;
-    min-height: 30px;
-    width: 30px;
-    height: 30px;
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
   }
   .dest-actions {
     display: grid;

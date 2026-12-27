@@ -58,6 +58,9 @@ node tools/preview.mjs
 node --test tools/verify.mjs
 ```
 
+## Wave 2 修繕紀錄（`v002`）
+- 補全域 `[hidden] { display: none !important; }` 修復 `#clearSearchBtn` `LIVE_HIDDEN_BUG`（R105）；`.chip-remove` 桌機（原 34px）與手機（原 30px）及 `#toast button` 觸控熱區全面擴大至 ≥44×44px（維持 `.dest-chip` 44px 緊湊外型）；`app.js` `t(key)` 改用空字串安全 fallback 避免暴露原始 i18n key（R095）。
+
 ## 已測項目與結果、待辦與限制
 
 - 已於本機執行（全數通過）：
